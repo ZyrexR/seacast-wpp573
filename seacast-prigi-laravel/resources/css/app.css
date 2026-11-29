@@ -83,6 +83,21 @@
         font-size: 12px;
         line-height: 1.33;
     }
+
+    /* Preserve the established public portal while reducing decorative UI noise. */
+    .public-refined .rounded-2xl {
+        border-radius: 0.875rem;
+    }
+
+    .public-refined .shadow-sm {
+        box-shadow: none;
+    }
+
+    .public-refined h1,
+    .public-refined h2,
+    .public-refined h3 {
+        letter-spacing: -0.02em;
+    }
 }
 
 /* Custom Scrollbars */

@@ -20,7 +20,7 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="bg-[#F6F9FB] dark:bg-[#071B2B] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased">
+<body class="{{ request()->routeIs('home') ? '' : 'public-refined' }} bg-[#F6F9FB] dark:bg-[#071B2B] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased">
     <!-- Public Navbar Component -->
     <x-public.navbar />
 
