@@ -20,16 +20,19 @@
     <!-- Sidebar Container -->
     <div 
         :class="mobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-        class="fixed top-0 bottom-0 left-0 w-64 bg-[#091F30] border-r border-[#244456] z-50 flex flex-col transition-transform duration-200 ease-in-out"
+        class="fixed top-0 bottom-0 left-0 w-64 bg-[#071928]/95 backdrop-blur-xl border-r border-[#1F4054] z-50 flex flex-col transition-transform duration-200 ease-in-out shadow-2xl shadow-black/40"
     >
         <!-- Sidebar Brand -->
-        <div class="h-16 px-4 border-b border-[#244456] flex items-center justify-between gap-2 shrink-0">
+        <div class="h-16 px-4 border-b border-[#1F4054] flex items-center justify-between gap-2 shrink-0 bg-gradient-to-r from-[#0A2236] to-[#071928]">
             <a href="{{ route('home') }}" class="flex items-center justify-between gap-2 min-w-0 flex-1 group focus:outline-none">
-                <div class="flex flex-col leading-none min-w-0">
-                    <span class="font-black tracking-tight text-lg text-white uppercase group-hover:text-cyan-300 transition-colors truncate">SEACAST</span>
-                    <span class="text-[10px] font-mono text-slate-400 tracking-wider uppercase truncate mt-0.5">Ocean Intelligence</span>
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_10px_rgba(34,211,238,0.8)] pulse-beacon shrink-0"></span>
+                    <div class="flex flex-col leading-none min-w-0">
+                        <span class="font-black tracking-tight text-lg text-white uppercase group-hover:text-cyan-300 transition-colors truncate">SEACAST</span>
+                        <span class="text-[10px] font-mono text-slate-400 tracking-wider uppercase truncate mt-0.5">Ocean Intelligence</span>
+                    </div>
                 </div>
-                <span class="px-1.5 py-0.5 rounded bg-[#12364A] border border-[#244456] text-[10px] font-mono font-bold text-cyan-300 tracking-wider uppercase shrink-0">WPP 573</span>
+                <span class="px-1.5 py-0.5 rounded bg-cyan-500/15 border border-cyan-500/30 text-[10px] font-mono font-bold text-cyan-300 tracking-wider uppercase shrink-0">WPP 573</span>
             </a>
             <button @click="mobileOpen = false" class="lg:hidden text-slate-400 hover:text-white p-1 shrink-0" aria-label="Tutup Menu">
                 <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>

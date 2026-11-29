@@ -3,15 +3,25 @@
     <section class="relative overflow-hidden text-white min-h-[calc(100vh-4.25rem)] flex flex-col justify-between py-5 sm:py-6 lg:py-7 border-b border-[#244456] bg-cover bg-center bg-no-repeat"
              style="background-image: url('{{ asset('images/hero-marine.jpg') }}');">
         <!-- Atmospheric Translucent Marine Overlays: Visible Ocean Waves with Crisp Text Readability -->
-        <div class="absolute inset-0 bg-gradient-to-b from-[#071B2B]/75 via-[#071B2B]/45 to-[#071B2B]/85 pointer-events-none"></div>
-        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[650px] h-[300px] bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-[#061524]/80 via-[#071B2B]/50 to-[#061524]/90 pointer-events-none"></div>
+        <div class="absolute inset-0 ocean-grid-bg opacity-40 pointer-events-none"></div>
+        <div class="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[680px] h-[320px] bg-cyan-500/20 rounded-full blur-3xl pointer-events-none"></div>
 
         <!-- Spacer for vertical balance -->
         <div></div>
 
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center my-auto">
+            <!-- Live Telemetry Pill -->
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#071B2B]/80 border border-cyan-400/35 backdrop-blur-md text-[11px] font-mono text-cyan-200 mb-4 shadow-lg shadow-cyan-950/50">
+                <span class="relative flex h-2 w-2">
+                    <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                    <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
+                </span>
+                <span>LIVE WPPNRI 573 &bull; 8.129 Grid PostGIS &bull; BMKG + Ensemble ML</span>
+            </div>
+
             <!-- Main Cinematic Headline with Drop Shadow -->
-            <h1 class="text-2xl sm:text-4xl lg:text-[2.65rem] font-black tracking-tight leading-tight text-white mb-3 sm:mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]">
+            <h1 class="text-2xl sm:text-4xl lg:text-[2.75rem] font-black tracking-tight leading-tight text-white mb-3 sm:mb-4 drop-shadow-[0_4px_16px_rgba(0,0,0,0.85)]">
                 Kecerdasan Oseanografi & Prediksi Presisi <br class="hidden sm:inline">
                 <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-300 via-teal-200 to-cyan-400 drop-shadow-md">Pelagis Samudera Hindia (WPP 573)</span>
             </h1>
@@ -23,10 +33,10 @@
 
             <!-- Dual CTA Action Buttons -->
             <div class="flex flex-wrap items-center justify-center gap-3.5 mb-5 sm:mb-6">
-                <x-ui.button href="{{ route('dashboard') }}" variant="primary" size="md" class="shadow-xl shadow-cyan-500/30 px-6 font-bold">
+                <x-ui.button href="{{ route('dashboard') }}" variant="primary" size="md" class="shadow-xl shadow-cyan-500/35 px-6 font-bold hover:-translate-y-0.5 transition-all">
                     Masuk Ruang Kendali
                 </x-ui.button>
-                <x-ui.button href="{{ route('dashboard.trip-planner') }}" variant="outline" size="md" class="border-cyan-500/30 bg-[#071B2B]/75 text-slate-100 hover:bg-[#12364A] hover:text-white px-6 font-semibold backdrop-blur-sm">
+                <x-ui.button href="{{ route('dashboard.trip-planner') }}" variant="outline" size="md" class="border-cyan-400/40 bg-[#071B2B]/80 text-slate-100 hover:bg-[#12364A] hover:text-white px-6 font-semibold backdrop-blur-md hover:-translate-y-0.5 transition-all">
                     Rencanakan Melaut
                 </x-ui.button>
             </div>
@@ -35,23 +45,23 @@
         <!-- Integrated Multi-Port Metrics Strip (Bottom Fold - Always In-View) -->
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full pt-3 sm:pt-4 border-t border-cyan-500/20">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
-                <div class="p-3 sm:p-3.5 rounded-2xl bg-[#071B2B]/85 border border-[#244456] backdrop-blur-md shadow-xl text-center">
-                    <span class="block text-xl sm:text-2xl font-black font-mono text-cyan-400">{{ number_format($totalCells) }}</span>
-                    <span class="text-xs font-semibold text-slate-200">Sel Kanonik 0,10°</span>
+                <div class="group p-3 sm:p-3.5 rounded-2xl glass-ocean border border-cyan-500/25 hover:border-cyan-400/60 shadow-xl text-center transition-all duration-200 hover:-translate-y-0.5">
+                    <span class="block text-xl sm:text-2xl font-black font-mono text-cyan-400">{{ number_format((int)$totalCells, 0, ',', '.') }}</span>
+                    <span class="text-xs font-semibold text-slate-100">Sel Kanonik 0,05°</span>
                     <p class="text-[11px] text-slate-300 mt-0.5">Wilayah Samudera Hindia</p>
                 </div>
-                <div class="p-3 sm:p-3.5 rounded-2xl bg-[#071B2B]/85 border border-[#244456] backdrop-blur-md shadow-xl text-center">
-                    <span class="block text-xl sm:text-2xl font-black font-mono text-emerald-400">{{ $hotspotsCount }} Sel</span>
-                    <span class="text-xs font-semibold text-slate-200">Hotspot Tangkap Hari Ini</span>
-                    <p class="text-[11px] text-slate-300 mt-0.5">Kesesuaian HSI &ge; 0,70</p>
+                <div class="group p-3 sm:p-3.5 rounded-2xl glass-ocean border border-emerald-500/25 hover:border-emerald-400/60 shadow-xl text-center transition-all duration-200 hover:-translate-y-0.5">
+                    <span class="block text-xl sm:text-2xl font-black font-mono text-emerald-400">{{ number_format((int)$hotspotsCount, 0, ',', '.') }} Sel</span>
+                    <span class="text-xs font-semibold text-slate-100">Hotspot Tangkap Hari Ini</span>
+                    <p class="text-[11px] text-slate-300 mt-0.5">Kesesuaian HSI ≥ 0,70</p>
                 </div>
-                <div class="p-3 sm:p-3.5 rounded-2xl bg-[#071B2B]/85 border border-[#244456] backdrop-blur-md shadow-xl text-center">
+                <div class="group p-3 sm:p-3.5 rounded-2xl glass-ocean border border-cyan-500/25 hover:border-cyan-400/60 shadow-xl text-center transition-all duration-200 hover:-translate-y-0.5">
                     <span class="block text-xl sm:text-2xl font-black font-mono text-cyan-300">2.087+ Kapal</span>
-                    <span class="text-xs font-semibold text-slate-200">Armada WPP 573 Terintegrasi</span>
+                    <span class="text-xs font-semibold text-slate-100">Armada WPP 573 Terintegrasi</span>
                     <div class="flex items-center justify-center gap-1.5 mt-1 text-[10px] font-mono text-slate-300">
-                        <span class="px-1.5 py-0.5 rounded bg-[#12364A]/90 text-cyan-300 font-semibold">Prigi</span>
+                        <span class="px-1.5 py-0.5 rounded bg-[#12364A]/90 text-cyan-300 font-semibold border border-cyan-500/20">Prigi</span>
                         <span>&bull;</span>
-                        <span class="px-1.5 py-0.5 rounded bg-[#12364A]/90 text-cyan-300 font-semibold">Cilacap</span>
+                        <span class="px-1.5 py-0.5 rounded bg-[#12364A]/90 text-cyan-300 font-semibold border border-cyan-500/20">Cilacap</span>
                     </div>
                 </div>
             </div>
@@ -199,9 +209,9 @@
                     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                         SEACAST menerapkan zonasi laut bergerak dengan hierarki proteksi mutlak: area konservasi benih ikan (Z4) dan screening bycatch penyu/hiu (Z5) selalu menganulir rekomendasi penangkapan inshore/offshore.
                     </p>
-                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#071B2B] border border-slate-200 dark:border-[#244456] text-xs font-mono space-y-1 text-slate-700 dark:text-slate-300">
+                    <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#071B2B] border border-slate-200 dark:border-[#244456] text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-300">
                         <div class="font-bold text-cyan-600 dark:text-cyan-400">Aturan Penegakan Hierarki:</div>
-                        <div>Z4 (Nursery) &rarr; Z5 (Bycatch) &rarr; Z3 (Feeding) &rarr; Z1 (Inshore) &rarr; Z2 (Offshore) &rarr; GEN</div>
+                        <div>Zona 4 (Asuhan) &rarr; Zona 5 (Bycatch) &rarr; Zona 3 (Inti Makan) &rarr; Zona 1 (Pesisir) &rarr; Zona 2 (Lepas Pantai)</div>
                     </div>
                 </div>
 

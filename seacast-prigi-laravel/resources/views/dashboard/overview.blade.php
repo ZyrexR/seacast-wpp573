@@ -1,27 +1,37 @@
 <x-layouts.dashboard title="Ruang Kendali Eksekutif" :withMap="true">
     <div class="space-y-6">
-        <!-- Header & Live Timestamp -->
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#244456]">
-            <div>
-                <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
-                    Ruang Kendali Eksekutif Oseanografi
-                </h1>
-                <p class="text-xs text-slate-400 mt-1">
-                    Telemetri harian per tanggal <span class="font-mono font-bold text-cyan-400">{{ $latestDate }}</span> &bull; WPPNRI 573 (PPN Prigi &amp; PPS Cilacap)
-                </p>
-            </div>
+        <!-- Header & Live Telemetry Banner -->
+        <div class="relative overflow-hidden rounded-2xl glass-ocean border border-cyan-500/25 p-5 shadow-xl">
+            <div class="absolute inset-0 ocean-grid-bg opacity-30 pointer-events-none"></div>
+            <div class="relative flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[10px] font-mono font-bold text-cyan-300 uppercase tracking-wider mb-1.5">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-beacon"></span>
+                        <span>WPPNRI 573 Live Telemetry &bull; {{ $latestDate }}</span>
+                    </div>
+                    <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
+                        Ruang Kendali Eksekutif Oseanografi
+                    </h1>
+                    <p class="text-xs text-slate-300 mt-1">
+                        Telemetri harian per tanggal <span class="font-mono font-bold text-cyan-300">{{ $latestDate }}</span> &bull; WPPNRI 573 (PPN Prigi &amp; PPS Cilacap)
+                    </p>
+                </div>
 
-            <div class="flex items-center gap-2">
-                <x-ui.button href="{{ route('dashboard.trip-planner') }}" variant="primary" size="sm">
-                    <svg class="w-4 h-4 mr-1 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                    Trip Planner
-                </x-ui.button>
-                @if(auth()->check() && auth()->user()->isAdmin())
-                <x-ui.button href="{{ route('dashboard.system-status') }}" variant="secondary" size="sm">
-                    <svg class="w-4 h-4 mr-1 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                    Status Sistem
-                </x-ui.button>
-                @endif
+                <div class="flex flex-wrap items-center gap-2">
+                    <x-ui.button href="{{ route('dashboard.dpi-radar') }}" variant="outline" size="sm" class="border-cyan-500/35 text-cyan-200 hover:bg-[#12364A]">
+                        DPI Radar
+                    </x-ui.button>
+                    <x-ui.button href="{{ route('dashboard.trip-planner') }}" variant="primary" size="sm" class="shadow-lg shadow-cyan-500/25">
+                        <svg class="w-4 h-4 mr-1 text-slate-950" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        Trip Planner
+                    </x-ui.button>
+                    @if(auth()->check() && auth()->user()->isAdmin())
+                    <x-ui.button href="{{ route('dashboard.system-status') }}" variant="secondary" size="sm">
+                        <svg class="w-4 h-4 mr-1 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                        Status Sistem
+                    </x-ui.button>
+                    @endif
+                </div>
             </div>
         </div>
 
