@@ -124,7 +124,35 @@ class FleetAnalyticsService
      */
     public function getAnnualLandingsSummary(string $portCode = 'PPN_PRIGI'): array
     {
-        // Try PortLanding first
+        // Use prigi_port_landings directly for PPN_PRIGI when populated so real mean_sst & mean_chla are preserved
+        if ($portCode === 'PPN_PRIGI' && PrigiPortLanding::count() > 0) {
+            $raw = PrigiPortLanding::query()
+                ->selectRaw("
+                    year,
+                    COUNT(*) as months_recorded,
+                    ROUND(SUM(cakalang_tons), 2) as cakalang_tons,
+                    ROUND(SUM(madidihang_tons), 2) as madidihang_tons,
+                    ROUND(SUM(tongkol_tons), 2) as tongkol_tons,
+                    ROUND(SUM(total_pelagic_tons), 2) as total_pelagic_tons,
+                    SUM(trips_count) as total_trips,
+                    ROUND(AVG(cpue_proxy), 2) as avg_cpue_kg_trip,
+                    ROUND(AVG(mean_sst), 2) as avg_sst,
+                    ROUND(AVG(mean_chla), 3) as avg_chla
+                ")
+                ->groupBy('year')
+                ->orderBy('year', 'asc')
+                ->get();
+
+            return [
+                'port_code' => 'PPN_PRIGI',
+                'overall_total_tons' => round((float) PrigiPortLanding::sum('total_pelagic_tons'), 2),
+                'overall_total_trips' => (int) PrigiPortLanding::sum('trips_count'),
+                'total_months_recorded' => (int) PrigiPortLanding::count(),
+                'years' => $raw->toArray(),
+            ];
+        }
+
+        // Try PortLanding for multi-port records
         $query = PortLanding::where('port_code', $portCode);
         if ($query->count() > 0) {
             $years = PortLanding::where('port_code', $portCode)
@@ -211,6 +239,38 @@ class FleetAnalyticsService
             9 => 'September', 10 => 'Oktober', 11 => 'November', 12 => 'Desember'
         ];
 
+        if ($portCode === 'PPN_PRIGI' && PrigiPortLanding::count() > 0) {
+            $raw = PrigiPortLanding::query()
+                ->selectRaw("
+                    month,
+                    ROUND(AVG(total_pelagic_tons), 2) as avg_tons,
+                    ROUND(AVG(cakalang_tons), 2) as avg_cakalang,
+                    ROUND(AVG(madidihang_tons), 2) as avg_madidihang,
+                    ROUND(AVG(tongkol_tons), 2) as avg_tongkol,
+                    ROUND(AVG(cpue_proxy), 2) as avg_cpue,
+                    ROUND(AVG(mean_sst), 2) as avg_sst,
+                    ROUND(AVG(mean_chla), 3) as avg_chla
+                ")
+                ->groupBy('month')
+                ->orderBy('month', 'asc')
+                ->get();
+
+            return $raw->map(function ($row) use ($monthNames) {
+                $m = (int)$row->month;
+                return [
+                    'month_num' => $m,
+                    'month_name' => $monthNames[$m] ?? "Bulan {$m}",
+                    'avg_tons' => (float)$row->avg_tons,
+                    'avg_cakalang' => (float)$row->avg_cakalang,
+                    'avg_madidihang' => (float)$row->avg_madidihang,
+                    'avg_tongkol' => (float)$row->avg_tongkol,
+                    'avg_cpue' => (float)$row->avg_cpue,
+                    'avg_sst' => (float)$row->avg_sst,
+                    'avg_chla' => (float)$row->avg_chla,
+                ];
+            })->toArray();
+        }
+
         if (PortLanding::where('port_code', $portCode)->count() > 0) {
             $raw = PortLanding::where('port_code', $portCode)
                 ->selectRaw("
@@ -284,6 +344,13 @@ class FleetAnalyticsService
      */
     public function getRecentMonthlyLandings(int $limit = 24, string $portCode = 'PPN_PRIGI'): array
     {
+        if ($portCode === 'PPN_PRIGI' && PrigiPortLanding::count() > 0) {
+            return PrigiPortLanding::orderBy('year_month', 'desc')
+                ->take($limit)
+                ->get()
+                ->toArray();
+        }
+
         if (PortLanding::where('port_code', $portCode)->count() > 0) {
             return PortLanding::where('port_code', $portCode)
                 ->orderBy('year_month', 'desc')

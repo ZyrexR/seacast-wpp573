@@ -7,7 +7,7 @@
                 Kerangka Kerja Dynamic Ocean Management (DOM)
             </h1>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
-                Tata kelola spasial kelautan bergerak yang memadukan perlindungan daerah asuhan benih tuna (*nursery ground*) dan mitigasi tangkapan sampingan megafauna laut (*bycatch*) dengan efisiensi operasi penangkapan nelayan di WPPNRI 573.
+                Tata kelola spasial kelautan bergerak yang memadukan perlindungan daerah asuhan benih tuna (<em>nursery ground</em>) dan mitigasi tangkapan sampingan megafauna laut (<em>bycatch</em>) dengan efisiensi operasi penangkapan nelayan di WPPNRI 573.
             </p>
         </div>
 
@@ -23,7 +23,7 @@
                             <span class="font-bold text-cyan-600 dark:text-cyan-400 font-mono">Prioritas Nelayan Kecil</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            Jarak &le; 12 NM dari PPN Prigi, HSI Tuna &ge; 0,55, dan risiko bycatch rendah. Dikhususkan untuk perahu motor &lt;10 GT dengan alat tangkap pancing ulur (*handline*).
+                            Jarak &le; 12 NM dari PPN Prigi, HSI Tuna &ge; 0,55, dan risiko bycatch rendah. Dikhususkan untuk perahu motor &lt;10 GT dengan alat tangkap pancing ulur (<em>handline</em>).
                         </p>
                     </div>
                 </x-ui.card>
@@ -35,7 +35,7 @@
                             <span class="font-bold text-blue-600 dark:text-blue-400 font-mono">Armada Kapal Menengah</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            Jarak 12–60 NM dari pelabuhan di atas kedalaman tubir benua (&gt;200 m). Menghadirkan biomassa Tuna Sirip Kuning dan Cakalang dewasa untuk kapal pukat cincin (*purse seine*).
+                            Jarak 12–60 NM dari pelabuhan di atas kedalaman tubir benua (&gt;200 m). Menghadirkan biomassa Tuna Sirip Kuning dan Cakalang dewasa untuk kapal pukat cincin (<em>purse seine</em>).
                         </p>
                     </div>
                 </x-ui.card>
@@ -71,7 +71,7 @@
                             <span class="font-bold text-rose-600 dark:text-rose-400 font-mono">Mitigasi Megafauna IOTC</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            Area perlintasan rentan penyu lekang dan hiu martil (&gt;40% probabilitas interaksi). Dilarang menurunkan pancing rawai permukaan dan diwajibkan menggunakan mata pancing melingkar (*circle hooks* &ge; 16/0).
+                            Area perlintasan rentan penyu lekang dan hiu martil (&gt;40% probabilitas interaksi). Dilarang menurunkan pancing rawai permukaan dan diwajibkan menggunakan mata pancing melingkar (<em>circle hooks</em> &ge; 16/0).
                         </p>
                     </div>
                 </x-ui.card>

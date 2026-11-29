@@ -7,7 +7,7 @@
                 Metodologi Ensemble Species Distribution Modeling (SDM)
             </h1>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
-                Pendekatan multi-model ensemble memadukan keunggulan diskriminasi spasial Maximum Entropy (MaxEnt), robustitas non-linear Random Forest (RF), dan stabilitas Generalized Linear Model (GLM) untuk memprediksi Indeks Kesesuaian Habitat (*Habitat Suitability Index* / HSI).
+                Pendekatan multi-model ensemble memadukan keunggulan diskriminasi spasial Maximum Entropy (MaxEnt), robustitas non-linear Random Forest (RF), dan stabilitas Generalized Linear Model (GLM) untuk memprediksi Indeks Kesesuaian Habitat (<em>Habitat Suitability Index</em> / HSI).
             </p>
         </div>
 
@@ -39,7 +39,7 @@
         <x-ui.card title="Kerangka Validasi Silang Spasial (10-Fold Spatial Cross-Validation)">
             <div class="space-y-4 text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                 <p>
-                    Untuk mencegah bias autokorelasi spasial (*spatial autocorrelation*), rancangan evaluasi menargetkan pemisahan titik tangkapan berkoordinat ke dalam 10 blok spasial independen menggunakan metrik ROC-AUC, *True Skill Statistic* (TSS), dan ambang hotspot HSI (`&ge; 0.70`). <strong class="text-amber-600 dark:text-amber-400">Status saat ini: uji blok spasial lapangan belum dieksekusi</strong> karena data koordinat tangkapan operasional belum lengkap; angka di bawah merupakan evaluasi pada titik proxy lingkungan (<code>PROXY_HSI</code>) sesuai manifest model:
+                    Untuk mencegah bias autokorelasi spasial (<em>spatial autocorrelation</em>), rancangan evaluasi menargetkan pemisahan titik tangkapan berkoordinat ke dalam 10 blok spasial independen menggunakan metrik ROC-AUC, <em>True Skill Statistic</em> (TSS), dan ambang hotspot HSI (<code>&ge; 0.70</code>). <strong class="text-amber-600 dark:text-amber-400">Status saat ini: uji blok spasial lapangan belum dieksekusi</strong> karena data koordinat tangkapan operasional belum lengkap; angka di bawah merupakan evaluasi pada titik proxy lingkungan (<code>PROXY_HSI</code>) sesuai manifest model:
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 font-mono">
                     <div class="p-3 rounded-xl bg-slate-50 dark:bg-[#071B2B] border border-slate-200 dark:border-slate-800">

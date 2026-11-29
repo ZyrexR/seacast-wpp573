@@ -28,7 +28,7 @@
                 <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
                     <li><a href="{{ route('dashboard') }}" class="hover:text-cyan-500 transition-colors">Ruang Kendali Operasional</a></li>
                     <li><a href="{{ route('dashboard.trip-planner') }}" class="hover:text-cyan-500 transition-colors">Trip Planner & SPB</a></li>
-                    <li><a href="{{ route('dashboard.system-status') }}" class="hover:text-cyan-500 transition-colors">Status Mesin & PostGIS</a></li>
+                    <li><a href="{{ route('dashboard.dpi-radar') }}" class="hover:text-cyan-500 transition-colors">DPI Radar Spasial</a></li>
                     <li><a href="{{ route('login') }}" class="hover:text-cyan-500 transition-colors">Login Ruang Kendali</a></li>
                 </ul>
             </div>

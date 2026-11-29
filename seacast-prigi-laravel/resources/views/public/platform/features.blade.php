@@ -36,7 +36,7 @@
                         20% Armada PPN Prigi
                     </span>
                     <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Menyasar hotspot lepas pantai Z2 dan Z3 di sekitar lereng benua (*shelf break*) dengan estimasi durasi tempuh dan hasil tangkap optimal.
+                        Menyasar hotspot lepas pantai Z2 dan Z3 di sekitar lereng benua (<em>shelf break</em>) dengan estimasi durasi tempuh dan hasil tangkap optimal.
                     </p>
                     <ul class="space-y-2 text-slate-700 dark:text-slate-300 font-mono list-disc list-inside">
                         <li>Eksplorasi zona Z2 & Z3 tubir benua</li>

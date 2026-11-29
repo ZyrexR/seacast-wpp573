@@ -11,7 +11,10 @@ class PublicPageController extends Controller
     public function about()
     {
         $totalCells = CanonicalGrid::count() ?: 8129;
-        $hotspotsCount = DailyPrediction::where('is_hotspot', true)->count() ?: 468;
+        $latestDate = DailyPrediction::max('prediction_date');
+        $hotspotsCount = $latestDate
+            ? (DailyPrediction::where('prediction_date', $latestDate)->where('is_hotspot', true)->count() ?: 468)
+            : 468;
 
         return view('public.about', [
             'totalCells' => $totalCells,
@@ -23,10 +26,13 @@ class PublicPageController extends Controller
 
     public function science()
     {
-        $hotspotsCount = DailyPrediction::where('is_hotspot', true)->count() ?: 468;
-        $avgTongkolHsi = round(DailyPrediction::avg('hsi_tongkol') ?? 0.62, 2);
-        $avgCakalangHsi = round(DailyPrediction::avg('hsi_cakalang') ?? 0.58, 2);
-        $avgMadidihangHsi = round(DailyPrediction::avg('hsi_madidihang') ?? 0.54, 2);
+        $latestDate = DailyPrediction::max('prediction_date');
+        $baseQuery = $latestDate ? DailyPrediction::where('prediction_date', $latestDate) : DailyPrediction::query();
+
+        $hotspotsCount = (clone $baseQuery)->where('is_hotspot', true)->count() ?: 468;
+        $avgTongkolHsi = round((clone $baseQuery)->avg('hsi_tongkol') ?? 0.62, 3);
+        $avgCakalangHsi = round((clone $baseQuery)->avg('hsi_cakalang') ?? 0.58, 3);
+        $avgMadidihangHsi = round((clone $baseQuery)->avg('hsi_madidihang') ?? 0.54, 3);
 
         return view('public.science', [
             'hotspotsCount' => $hotspotsCount,
@@ -49,11 +55,14 @@ class PublicPageController extends Controller
     public function oceanData()
     {
         $totalCells = CanonicalGrid::count() ?: 8129;
-        $avgSst = round(DailyPrediction::avg('sst_c') ?? 28.4, 2);
-        $avgChla = round(DailyPrediction::avg('chla_mg_m3') ?? 0.18, 3);
-        $avgWave = round(DailyPrediction::avg('wave_height_m') ?? 1.6, 2);
-        $avgCurrent = round(DailyPrediction::avg('current_velocity_ms') ?? 0.28, 2);
-        $latestDate = DailyPrediction::max('prediction_date') ?? now()->toDateString();
+        $latestDate = DailyPrediction::max('prediction_date');
+        $baseQuery = $latestDate ? DailyPrediction::where('prediction_date', $latestDate) : DailyPrediction::query();
+
+        $avgSst = round((clone $baseQuery)->avg('sst_c') ?? 28.4, 2);
+        $avgChla = round((clone $baseQuery)->avg('chla_mg_m3') ?? 0.18, 3);
+        $avgWave = round((clone $baseQuery)->avg('wave_height_m') ?? 1.6, 2);
+        $avgCurrent = round((clone $baseQuery)->avg('current_velocity_ms') ?? 0.28, 2);
+        $latestDate = $latestDate ?? now()->toDateString();
 
         return view('public.ocean-data', [
             'totalCells' => $totalCells,

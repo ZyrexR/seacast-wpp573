@@ -79,7 +79,7 @@
                             <span class="font-bold text-slate-700 dark:text-slate-300">NOAA OISST v2.1 & MODIS</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
-                            Mengukur suhu lapisan kulit laut (*skin temperature*). Indikator paling krusial untuk mendeteksi intrusi fenomena upwelling dingin musiman (23,5–26,0°C) di selatan Jawa versus kolam hangat tropis (> 29,0°C).
+                            Mengukur suhu lapisan kulit laut (<em>skin temperature</em>). Indikator paling krusial untuk mendeteksi intrusi fenomena upwelling dingin musiman (23,5–26,0°C) di selatan Jawa versus kolam hangat tropis (> 29,0°C).
                         </p>
                     </div>
                 </x-ui.card>
@@ -113,7 +113,7 @@
                             <span class="font-bold text-slate-700 dark:text-slate-300">HYCOM Global & Altimetri CMEMS</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
-                            Kecepatan arus permukaan dan transport geostropik yang mengarahkan migrasi gerombolan ikan pelagis serta mengakumulasi mangsa pada pusaran arus mesoskala (*cyclonic and anticyclonic eddies*).
+                            Kecepatan arus permukaan dan transport geostropik yang mengarahkan migrasi gerombolan ikan pelagis serta mengakumulasi mangsa pada pusaran arus mesoskala (<em>cyclonic and anticyclonic eddies</em>).
                         </p>
                     </div>
                 </x-ui.card>
@@ -147,7 +147,7 @@
                             <span class="font-bold text-slate-700 dark:text-slate-300">MetOp ASCAT & NOAA GFS</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed pt-1">
-                            Dinamika angin permukaan laut sebagai penggerak utama transpor Ekman dan pemicu gelombang alun (*swell*) Samudera Hindia yang mempengaruhi stabilitas olah gerak kapal nelayan di laut lepas.
+                            Dinamika angin permukaan laut sebagai penggerak utama transpor Ekman dan pemicu gelombang alun (<em>swell</em>) Samudera Hindia yang mempengaruhi stabilitas olah gerak kapal nelayan di laut lepas.
                         </p>
                     </div>
                 </x-ui.card>

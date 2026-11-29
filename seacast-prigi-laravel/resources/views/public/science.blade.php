@@ -98,7 +98,7 @@
                         Tuna Sirip Kuning (<em class="font-normal text-slate-500 dark:text-slate-400">Thunnus albacares</em>)
                     </h3>
                     <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                        Tuna sirip kuning oseanik bernilai ekonomis tinggi yang bermigrasi di laut lepas hingga ZEEI. Mampu menyelam melintasi lapisan termoklin dan menyukai konvergensi arus laut dalam serta struktur vortisitas mesoskala (*eddies*).
+                        Tuna sirip kuning oseanik bernilai ekonomis tinggi yang bermigrasi di laut lepas hingga ZEEI. Mampu menyelam melintasi lapisan termoklin dan menyukai konvergensi arus laut dalam serta struktur vortisitas mesoskala (<em>eddies</em>).
                     </p>
                     <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] font-mono space-y-1 text-slate-500 dark:text-slate-400">
                         <div class="flex justify-between"><span>Preferensi SST:</span><strong class="text-slate-700 dark:text-slate-200">25,0 – 29,0 °C</strong></div>
@@ -126,19 +126,19 @@
                     <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0D2B3E] border border-slate-200 dark:border-[#244456] text-xs">
                         <strong class="text-cyan-600 dark:text-cyan-400 block mb-1 font-mono">1. MaxEnt (Entropi Maksimum)</strong>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            Mencegah over-estimasi pada data ketiadaan kehadiran semu (*presence-only data*), menjaga distribusi probabilitas paling seragam di bawah batasan lingkungan.
+                            Mencegah over-estimasi pada data ketiadaan kehadiran semu (<em>presence-only data</em>), menjaga distribusi probabilitas paling seragam di bawah batasan lingkungan.
                         </p>
                     </div>
                     <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0D2B3E] border border-slate-200 dark:border-[#244456] text-xs">
                         <strong class="text-emerald-600 dark:text-emerald-400 block mb-1 font-mono">2. Random Forest (RF)</strong>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            Menangkap interaksi multi-variabel non-linear yang kompleks dan toleran terhadap korelasi silang (*collinearity*) antar-parameter oseanografi.
+                            Menangkap interaksi multi-variabel non-linear yang kompleks dan toleran terhadap korelasi silang (<em>collinearity</em>) antar-parameter oseanografi.
                         </p>
                     </div>
                     <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-[#0D2B3E] border border-slate-200 dark:border-[#244456] text-xs">
                         <strong class="text-amber-600 dark:text-amber-400 block mb-1 font-mono">3. GLM (Generalized Linear Model)</strong>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
-                            Memberikan dasar respon parametrik yang stabil dengan fungsi tautan logit (*logistic link function*) untuk mengendalikan bias variansi ekstrem.
+                            Memberikan dasar respon parametrik yang stabil dengan fungsi tautan logit (<em>logistic link function</em>) untuk mengendalikan bias variansi ekstrem.
                         </p>
                     </div>
                 </div>

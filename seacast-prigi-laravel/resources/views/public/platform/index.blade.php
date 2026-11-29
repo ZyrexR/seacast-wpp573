@@ -7,7 +7,7 @@
                 Arsitektur Platform End-to-End
             </h1>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 max-w-3xl leading-relaxed">
-                SEACAST dirancang dengan pemisahan tanggung jawab (*separation of concerns*) yang ketat antara lapisan akuisisi satelit, repositori spasial PostGIS terindeks GiST, mesin inferensi machine learning Python, dan antarmuka analitis performa tinggi berbasis Laravel 13 & MapLibre GL JS.
+                SEACAST dirancang dengan pemisahan tanggung jawab (<em>separation of concerns</em>) yang ketat antara lapisan akuisisi satelit, repositori spasial PostGIS terindeks GiST, mesin inferensi machine learning Python, dan antarmuka analitis performa tinggi berbasis Laravel 13 &amp; Leaflet WebGIS.
             </p>
         </div>
 

@@ -69,8 +69,8 @@
                 </nav>
             </div>
 
-            <!-- Platform Administration -->
-            @if(auth()->check() && (auth()->user()->isAdmin() || auth()->user()->hasRole('syahbandar') || auth()->user()->hasRole('peneliti')))
+            <!-- Platform Administration (Admin Only) -->
+            @if(auth()->check() && auth()->user()->isAdmin())
             <div>
                 <p class="px-2 text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400 mb-2">Administrasi</p>
                 <nav class="space-y-1">

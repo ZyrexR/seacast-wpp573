@@ -48,9 +48,11 @@
                 <x-ui.button href="{{ route('dashboard') }}" variant="primary" size="md">
                     Kembali ke Ruang Kendali
                 </x-ui.button>
+                @if(auth()->check() && auth()->user()->isAdmin())
                 <x-ui.button href="{{ route('dashboard.system-status') }}" variant="secondary" size="md">
                     Periksa Status PostGIS
                 </x-ui.button>
+                @endif
             </div>
         </div>
     </div>

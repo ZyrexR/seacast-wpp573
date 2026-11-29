@@ -125,6 +125,27 @@
                     $noSuratBmkg = $bmkgLive['ocean_offshore']['no_surat'] ?? 'B/ME.01.02/METOS/09/DMM/XI/2026';
                     $issuedBmkg = $bmkgLive['ocean_offshore']['issued'] ?? '10 Nov 2026 07:00 WIB';
                     $safetyLabelBmkg = $bmkgLive['overall_safety']['label'] ?? 'AMAN MELAUT';
+                    $safetyStatusBmkg = $bmkgLive['overall_safety']['status'] ?? ($waveHeightBmkg >= 3.5 ? 'DANGER' : ($waveHeightBmkg >= 2.0 ? 'WARNING' : 'SAFE'));
+                    $safetyBadgeTextBmkg = match ($safetyStatusBmkg) {
+                        'DANGER' => 'BAHAYA',
+                        'WARNING' => 'WASPADA',
+                        default => 'AMAN MELAUT',
+                    };
+                    $safetyDotClassBmkg = match ($safetyStatusBmkg) {
+                        'DANGER' => 'bg-rose-500',
+                        'WARNING' => 'bg-amber-500',
+                        default => 'bg-emerald-500',
+                    };
+                    $safetyPingClassBmkg = match ($safetyStatusBmkg) {
+                        'DANGER' => 'bg-rose-400',
+                        'WARNING' => 'bg-amber-400',
+                        default => 'bg-emerald-400',
+                    };
+                    $safetyPillClassBmkg = match ($safetyStatusBmkg) {
+                        'DANGER' => 'bg-rose-500/20 text-rose-300 border border-rose-500/30',
+                        'WARNING' => 'bg-amber-500/20 text-amber-300 border border-amber-500/30',
+                        default => 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30',
+                    };
                 @endphp
                 <div class="relative" x-data="{ bmkgOpen: false }">
                     <button 
@@ -132,15 +153,15 @@
                         @click="bmkgOpen = !bmkgOpen" 
                         class="flex items-center gap-2 px-3 py-1.5 bg-slate-800/80 hover:bg-slate-800 border border-cyan-500/30 hover:border-cyan-500/50 rounded-lg text-xs text-slate-200 transition select-none">
                         <span class="relative flex h-2 w-2">
-                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $isSafeBmkg ? 'bg-emerald-400' : 'bg-amber-400' }} opacity-75"></span>
-                            <span class="relative inline-flex rounded-full h-2 w-2 {{ $isSafeBmkg ? 'bg-emerald-500' : 'bg-amber-500' }}"></span>
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full {{ $safetyPingClassBmkg }} opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2 w-2 {{ $safetyDotClassBmkg }}"></span>
                         </span>
                         <span class="font-bold text-cyan-300 hidden sm:inline">BMKG Live:</span>
                         <span class="font-mono text-white font-bold">{{ $waveHeightBmkg }}m</span>
                         <span class="text-slate-500">•</span>
                         <span class="font-mono text-slate-300">{{ $windSpeedBmkg }} kt</span>
-                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold {{ $isSafeBmkg ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30' : 'bg-amber-500/20 text-amber-300 border border-amber-500/30' }}">
-                            {{ $isSafeBmkg ? 'AMAN MELAUT' : 'WASPADA' }}
+                        <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold {{ $safetyPillClassBmkg }}">
+                            {{ $safetyBadgeTextBmkg }}
                         </span>
                     </button>
 
