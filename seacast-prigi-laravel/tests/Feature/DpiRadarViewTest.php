@@ -37,8 +37,6 @@ class DpiRadarViewTest extends TestCase
         // Assert Live BMKG Widget is present (Task 2.4)
         $response->assertSee('BMKG Live:');
         $response->assertSee('Buletin BMKG Maritim Live');
-        $response->assertSee('bmkg-grid-forecast');
-        $response->assertSee('/api/bmkg/grid-forecast?lat=', false);
 
         // Assert Ocean Current 60 FPS Toggle is present (Task 2.1)
         $response->assertSee('Arus Laut 60 FPS');
@@ -49,12 +47,19 @@ class DpiRadarViewTest extends TestCase
 
         // Assert DOM and Bycatch filters remain intact with clear Indonesian labels
         $response->assertSee('Zonasi DOM (Dynamic Ocean Management)');
-        $response->assertSee('Zona 1 — Perairan Pesisir');
-        $response->assertSee('Zona 5 — Rawan Tangkapan Sampingan');
+        $response->assertSee('Zona 1: Pesisir');
+        $response->assertSee('Zona 5: Rawan Bycatch');
         $response->assertSee('Tingkat Risiko Bycatch');
         $response->assertSee('Ambang Batas HSI Minimum');
-        $response->assertSee('getDomZoneInfo');
-        $response->assertSee('getBycatchInfo');
-        $response->assertSee('getHsiPotentialInfo');
+        $response->assertSee('dpiRadarApp(');
+
+        // Verify extracted Alpine radar module carries grid-forecast, DOM, bycatch, and HSI helpers
+        $radarModule = file_get_contents(resource_path('js/modules/dpi-radar.js'));
+        $this->assertNotFalse($radarModule);
+        $this->assertStringContainsString('bmkg-grid-forecast', $radarModule);
+        $this->assertStringContainsString('/api/bmkg/grid-forecast?lat=', $radarModule);
+        $this->assertStringContainsString('getDomZoneInfo', $radarModule);
+        $this->assertStringContainsString('getBycatchInfo', $radarModule);
+        $this->assertStringContainsString('getHsiPotentialInfo', $radarModule);
     }
 }

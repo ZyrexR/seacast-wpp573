@@ -17,7 +17,7 @@
                     <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                     <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-400"></span>
                 </span>
-                <span>LIVE WPPNRI 573 &bull; 8.129 Grid PostGIS &bull; BMKG + Ensemble ML</span>
+                <span>LIVE WPPNRI 573 &bull; {{ \App\Support\SeacastFormat::integer($totalCells) }} Grid PostGIS &bull; BMKG + Ensemble ML</span>
             </div>
 
             <!-- Main Cinematic Headline with Drop Shadow -->
@@ -36,7 +36,7 @@
                 <x-ui.button href="{{ route('dashboard') }}" variant="primary" size="md" class="shadow-xl shadow-cyan-500/35 px-6 font-bold hover:-translate-y-0.5 transition-all">
                     Masuk Ruang Kendali
                 </x-ui.button>
-                <x-ui.button href="{{ route('dashboard.trip-planner') }}" variant="outline" size="md" class="border-cyan-400/40 bg-[#071B2B]/80 text-slate-100 hover:bg-[#12364A] hover:text-white px-6 font-semibold backdrop-blur-md hover:-translate-y-0.5 transition-all">
+                <x-ui.button href="{{ route('dashboard.trip-planner') }}" variant="outline" size="md" class="!border-cyan-400/50 !bg-[#071B2B]/85 !text-white hover:!bg-[#12364A] hover:!text-white px-6 font-semibold backdrop-blur-md hover:-translate-y-0.5 transition-all">
                     Rencanakan Melaut
                 </x-ui.button>
             </div>
@@ -46,23 +46,19 @@
         <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full pt-3 sm:pt-4 border-t border-cyan-500/20">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4">
                 <div class="group p-3 sm:p-3.5 rounded-2xl glass-ocean border border-cyan-500/25 hover:border-cyan-400/60 shadow-xl text-center transition-all duration-200 hover:-translate-y-0.5">
-                    <span class="block text-xl sm:text-2xl font-black font-mono text-cyan-400">{{ number_format((int)$totalCells, 0, ',', '.') }}</span>
+                    <span class="block text-xl sm:text-2xl font-black font-mono text-cyan-400">{{ \App\Support\SeacastFormat::integer($totalCells) }}</span>
                     <span class="text-xs font-semibold text-slate-100">Sel Kanonik 0,05°</span>
                     <p class="text-[11px] text-slate-300 mt-0.5">Wilayah Samudera Hindia</p>
                 </div>
                 <div class="group p-3 sm:p-3.5 rounded-2xl glass-ocean border border-emerald-500/25 hover:border-emerald-400/60 shadow-xl text-center transition-all duration-200 hover:-translate-y-0.5">
-                    <span class="block text-xl sm:text-2xl font-black font-mono text-emerald-400">{{ number_format((int)$hotspotsCount, 0, ',', '.') }} Sel</span>
+                    <span class="block text-xl sm:text-2xl font-black font-mono text-emerald-400">{{ \App\Support\SeacastFormat::integer($hotspotsCount) }} Sel</span>
                     <span class="text-xs font-semibold text-slate-100">Hotspot Tangkap Hari Ini</span>
                     <p class="text-[11px] text-slate-300 mt-0.5">Kesesuaian HSI ≥ 0,70</p>
                 </div>
                 <div class="group p-3 sm:p-3.5 rounded-2xl glass-ocean border border-cyan-500/25 hover:border-cyan-400/60 shadow-xl text-center transition-all duration-200 hover:-translate-y-0.5">
-                    <span class="block text-xl sm:text-2xl font-black font-mono text-cyan-300">2.087+ Kapal</span>
-                    <span class="text-xs font-semibold text-slate-100">Armada WPP 573 Terintegrasi</span>
-                    <div class="flex items-center justify-center gap-1.5 mt-1 text-[10px] font-mono text-slate-300">
-                        <span class="px-1.5 py-0.5 rounded bg-[#12364A]/90 text-cyan-300 font-semibold border border-cyan-500/20">Prigi</span>
-                        <span>&bull;</span>
-                        <span class="px-1.5 py-0.5 rounded bg-[#12364A]/90 text-cyan-300 font-semibold border border-cyan-500/20">Cilacap</span>
-                    </div>
+                    <span class="block text-xl sm:text-2xl font-black font-mono text-cyan-300">{{ $hotspotsCount > 0 ? 'Tersedia' : 'Menunggu data' }}</span>
+                    <span class="text-xs font-semibold text-slate-100">Status Data Hotspot Hari Ini</span>
+                    <p class="text-[11px] text-slate-300 mt-0.5">Snapshot terakhir: {{ \App\Support\SeacastFormat::date($latestDate) }} WIB</p>
                 </div>
             </div>
         </div>
@@ -73,17 +69,17 @@
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
                 <x-ui.stat-card
-                    title="Hotspot Tangkap"
-                    value="{{ $hotspotsCount }} Sel"
-                    subtitle="Kriteria: HSI ≥ 0,70"
-                    delta="Terkini"
-                    deltaType="positive"
+                    title="Ketersediaan Data Hotspot"
+                    value="{{ $hotspotsCount > 0 ? 'Tersedia' : 'Belum tersedia' }}"
+                    subtitle="{{ $hotspotsCount > 0 ? 'Data prediksi harian siap digunakan.' : 'Belum ada snapshot prediksi harian.' }}"
+                    delta="{{ $hotspotsCount > 0 ? 'Aktif' : 'Kosong' }}"
+                    deltaType="{{ $hotspotsCount > 0 ? 'positive' : 'neutral' }}"
                     accent="rose"
                 />
 
                 <x-ui.stat-card
                     title="Kondisi Gelombang"
-                    value="{{ $avgWave }} m"
+                    value="{{ \App\Support\SeacastFormat::decimal($avgWave, 2) }} m"
                     subtitle="Prakiraan Rata-Rata WPP 573"
                     delta="Waspada"
                     deltaType="neutral"
@@ -91,17 +87,17 @@
                 />
 
                 <x-ui.stat-card
-                    title="Kesesuaian Tongkol"
-                    value="{{ $tongkolHsi }}"
-                    subtitle="Pendaratan Terbesar WPP 573"
-                    delta="Dominan"
-                    deltaType="positive"
+                    title="Skor HSI Tongkol Krai"
+                    value="{{ \App\Support\SeacastFormat::decimal($tongkolHsi, 3) }}"
+                    subtitle="Komoditas Pendaratan Utama WPP 573"
+                    delta="{{ (float) $tongkolHsi >= 0.7 ? 'Tinggi' : ((float) $tongkolHsi >= 0.4 ? 'Sedang' : 'Rendah') }}"
+                    deltaType="{{ (float) $tongkolHsi >= 0.7 ? 'positive' : ((float) $tongkolHsi >= 0.4 ? 'info' : 'warning') }}"
                     accent="cyan"
                 />
 
                 <x-ui.stat-card
                     title="Perlindungan Bycatch"
-                    value="{{ $bycatchSafePct }}%"
+                    value="{{ \App\Support\SeacastFormat::decimal($bycatchSafePct, 1) }}%"
                     subtitle="Standar Mitigasi IOTC"
                     delta="Zona Aman"
                     deltaType="positive"
@@ -129,21 +125,15 @@
                 <x-ui.card hoverable="true">
                     <div class="flex items-center justify-between mb-3">
                         <x-ui.badge variant="emerald" dot="true">Auxis thazard / Euthynnus</x-ui.badge>
-                        <span class="text-xs font-mono font-bold text-emerald-500">Proxy AUC 0.892*</span>
+                        <span class="text-xs font-mono font-bold text-emerald-500">Proxy AUC {{ \App\Support\SeacastFormat::decimal(0.892, 3) }}*</span>
                     </div>
                     <h3 class="text-lg font-black text-slate-900 dark:text-white mb-1">Tongkol Krai</h3>
                     <p class="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
                         Spesies pelagis neritik dan epipelagis dengan volume pendaratan terbesar di selatan Jawa. Respon sangat kuat terhadap pengkayaan klorofil-a akibat upwelling musiman.
                     </p>
-                    <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-[#244456] text-xs">
-                        <div class="flex justify-between text-slate-500">
-                            <span>Status Armada WPP 573</span>
-                            <span class="font-mono font-bold text-slate-800 dark:text-slate-200">Purse Seine & Pancing</span>
-                        </div>
-                        <div class="flex justify-between text-slate-500">
-                            <span>Rata-rata HSI Hari Ini</span>
-                            <span class="font-mono font-bold text-emerald-500">{{ $tongkolHsi }}</span>
-                        </div>
+                    <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-[#244456] text-xs min-h-20">
+                        <div class="flex justify-between gap-3 text-slate-500"><span>Skor HSI Hari Ini</span><span class="font-mono font-bold text-emerald-500">{{ \App\Support\SeacastFormat::decimal($tongkolHsi, 3) }}</span></div>
+                        <div class="flex justify-between gap-3 text-slate-500"><span>Ringkasan</span><span class="font-semibold text-slate-800 dark:text-slate-200 text-right">Pendaratan utama WPP 573</span></div>
                     </div>
                 </x-ui.card>
 
@@ -151,21 +141,15 @@
                 <x-ui.card hoverable="true">
                     <div class="flex items-center justify-between mb-3">
                         <x-ui.badge variant="cyan" dot="true">Katsuwonus pelamis</x-ui.badge>
-                        <span class="text-xs font-mono font-bold text-slate-500">Proxy AUC 0.795*</span>
+                        <span class="text-xs font-mono font-bold text-slate-500">Proxy AUC {{ \App\Support\SeacastFormat::decimal(0.795, 3) }}*</span>
                     </div>
                     <h3 class="text-lg font-black text-slate-900 dark:text-white mb-1">Cakalang (Skipjack)</h3>
                     <p class="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
                         Spesies pelagis perenang cepat permukaan. Sensitivitas dominan terhadap SST dan kelimpahan Klorofil-a pada koridor paparan selatan Jawa.
                     </p>
-                    <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-[#244456] text-xs">
-                        <div class="flex justify-between text-slate-500">
-                            <span>Bobot Provis. MaxEnt / RF / GLM</span>
-                            <span class="font-mono font-bold text-slate-800 dark:text-slate-200">0.320 / 0.355 / 0.325</span>
-                        </div>
-                        <div class="flex justify-between text-slate-500">
-                            <span>Rata-rata HSI Hari Ini</span>
-                            <span class="font-mono font-bold text-cyan-500">{{ $cakalangHsi }}</span>
-                        </div>
+                    <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-[#244456] text-xs min-h-20">
+                        <div class="flex justify-between gap-3 text-slate-500"><span>Skor HSI Hari Ini</span><span class="font-mono font-bold text-cyan-500">{{ \App\Support\SeacastFormat::decimal($cakalangHsi, 3) }}</span></div>
+                        <div class="flex justify-between gap-3 text-slate-500"><span>Ringkasan</span><span class="font-semibold text-slate-800 dark:text-slate-200 text-right">Bobot model 0,320 / 0,355 / 0,325</span></div>
                     </div>
                 </x-ui.card>
 
@@ -173,21 +157,15 @@
                 <x-ui.card hoverable="true">
                     <div class="flex items-center justify-between mb-3">
                         <x-ui.badge variant="amber" dot="true">Thunnus albacares</x-ui.badge>
-                        <span class="text-xs font-mono font-bold text-slate-500">Proxy AUC 0.784*</span>
+                        <span class="text-xs font-mono font-bold text-slate-500">Proxy AUC {{ \App\Support\SeacastFormat::decimal(0.784, 3) }}*</span>
                     </div>
                     <h3 class="text-lg font-black text-slate-900 dark:text-white mb-1">Tuna Sirip Kuning (Yellowfin)</h3>
                     <p class="text-xs text-slate-600 dark:text-slate-400 mb-4 leading-relaxed">
                         Tuna epipelagis dan mesopelagis bernilai tinggi. Asosiasi kuat dengan thermal fronts dan koridor lereng benua paparan selatan Jawa.
                     </p>
-                    <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-[#244456] text-xs">
-                        <div class="flex justify-between text-slate-500">
-                            <span>Bobot Provis. MaxEnt / RF / GLM</span>
-                            <span class="font-mono font-bold text-slate-800 dark:text-slate-200">0.295 / 0.365 / 0.340</span>
-                        </div>
-                        <div class="flex justify-between text-slate-500">
-                            <span>Rata-rata HSI Hari Ini</span>
-                            <span class="font-mono font-bold text-amber-500">{{ $madidihangHsi }}</span>
-                        </div>
+                    <div class="space-y-2 pt-3 border-t border-slate-100 dark:border-[#244456] text-xs min-h-20">
+                        <div class="flex justify-between gap-3 text-slate-500"><span>Skor HSI Hari Ini</span><span class="font-mono font-bold text-amber-500">{{ \App\Support\SeacastFormat::decimal($madidihangHsi, 3) }}</span></div>
+                        <div class="flex justify-between gap-3 text-slate-500"><span>Ringkasan</span><span class="font-semibold text-slate-800 dark:text-slate-200 text-right">Bobot model 0,295 / 0,365 / 0,340</span></div>
                     </div>
                 </x-ui.card>
             </div>
@@ -207,11 +185,12 @@
                         Tata Kelola Laut Dinamis & Mitigasi Bycatch IOTC
                     </h2>
                     <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                        SEACAST menerapkan zonasi laut bergerak dengan hierarki proteksi mutlak: area konservasi benih ikan (Z4) dan screening bycatch penyu/hiu (Z5) selalu menganulir rekomendasi penangkapan inshore/offshore.
+                        Z1–Z5 adalah lima zona inti dengan fungsi pengelolaan berbeda; GEN menandai perairan umum di luar klasifikasi zona inti. Nilai indeks 0,0–1,0 menunjukkan tingkat kesesuaian relatif, bukan kepastian keberadaan ikan.
                     </p>
                     <div class="p-4 rounded-xl bg-slate-50 dark:bg-[#071B2B] border border-slate-200 dark:border-[#244456] text-xs font-mono space-y-1.5 text-slate-700 dark:text-slate-300">
                         <div class="font-bold text-cyan-600 dark:text-cyan-400">Aturan Penegakan Hierarki:</div>
-                        <div>Zona 4 (Asuhan) &rarr; Zona 5 (Bycatch) &rarr; Zona 3 (Inti Makan) &rarr; Zona 1 (Pesisir) &rarr; Zona 2 (Lepas Pantai)</div>
+                        <div>Z1 Pesisir · Z2 Lepas Pantai · Z3 Inti Makan · Z4 Asuhan · Z5 Mitigasi Bycatch</div>
+                        <div>GEN: zona umum tanpa kategori inti; indeks 0,0 = rendah dan 1,0 = tinggi.</div>
                     </div>
                 </div>
 

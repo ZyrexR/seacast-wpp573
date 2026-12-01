@@ -87,12 +87,13 @@ class TripPlanningService
         ],
     ];
 
+    // PPN Prigi, Laporan Statistik 2025, tabel 3d dan 3s (Rp/kg).
     public const COMMODITY_PRICES = [
-        'cakalang' => 22000,
-        'madidihang' => 45000,
-        'tongkol' => 28000,
-        'tuna_sirip_kuning' => 45000,
-        'tongkol_krai' => 28000,
+        'cakalang' => 12708,
+        'madidihang' => 17932,
+        'tongkol' => 14550,
+        'tuna_sirip_kuning' => 17932,
+        'tongkol_krai' => 14550,
     ];
 
     public const MIN_EFFECTIVE_FISHING_HOURS = 8.0;
@@ -562,7 +563,7 @@ class TripPlanningService
         $hsiFallback = $selectedHsi === null && !is_numeric($params['hsi_score'] ?? null);
         $hsiScore = (float)($selectedHsi ?? $params['hsi_score'] ?? 0.75);
         $selectedWave = $selectedCell['wave_height_m'] ?? null;
-        $waveFallback = $selectedWave === null && !array_key_exists('wave_height_m', $params);
+        $waveFallback = $selectedWave === null && !is_numeric($params['wave_height_m'] ?? null);
         $waveHeightM = (float)($selectedWave ?? $params['wave_height_m'] ?? 1.3);
         $requestedEstimateSource = in_array($params['estimate_source'] ?? null, [
             'FORMULA_SCENARIO',
@@ -783,8 +784,9 @@ class TripPlanningService
                     break;
                 }
             }
-            $hsiScore = $hsiScore ?? (float) ($cell['hsi_score'] ?? 0.0);
-            $waveHeight = (float) ($cell['wave_height_m'] ?? 1.3);
+            $hsiScore = $hsiScore ?? (is_numeric($cell['hsi_score'] ?? null) ? (float) $cell['hsi_score'] : null);
+            if ($hsiScore === null || !is_numeric($cell['wave_height_m'] ?? null)) continue;
+            $waveHeight = (float) $cell['wave_height_m'];
             $bycatch = strtoupper((string) ($cell['bycatch_traffic_light'] ?? 'GREEN'));
 
             $plan = $this->generateCompleteTripPlan(array_merge($params, [

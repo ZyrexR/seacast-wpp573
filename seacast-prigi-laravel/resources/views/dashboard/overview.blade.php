@@ -7,13 +7,13 @@
                 <div>
                     <div class="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-[10px] font-mono font-bold text-cyan-300 uppercase tracking-wider mb-1.5">
                         <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-beacon"></span>
-                        <span>WPPNRI 573 Live Telemetry &bull; {{ $latestDate }}</span>
+                        <span>Telemetri WPPNRI 573 &bull; {{ \App\Support\SeacastFormat::date($latestDate) }}</span>
                     </div>
                     <h1 class="text-xl sm:text-2xl font-black text-white tracking-tight">
                         Ruang Kendali Eksekutif Oseanografi
                     </h1>
                     <p class="text-xs text-slate-300 mt-1">
-                        Telemetri harian per tanggal <span class="font-mono font-bold text-cyan-300">{{ $latestDate }}</span> &bull; WPPNRI 573 (PPN Prigi &amp; PPS Cilacap)
+                        Telemetri harian per tanggal <span class="font-mono font-bold text-cyan-300">{{ \App\Support\SeacastFormat::date($latestDate, true) }}</span> &bull; WPPNRI 573 (PPN Prigi &amp; PPS Cilacap)
                     </p>
                 </div>
 
@@ -39,8 +39,8 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <x-ui.stat-card
                 title="Hotspot Tangkap Hari Ini"
-                value="{{ $hotspotsCount }} Sel"
-                subtitle="Kriteria: HSI ≥ 0,70 (Tongkol Krai, Cakalang, Tuna Sirip Kuning)"
+                value="{{ \App\Support\SeacastFormat::integer($hotspotsCount) }} Sel"
+                subtitle="HSI ≥ 0,70 (Cakalang & Tuna Sirip Kuning)"
                 delta="Terkini"
                 deltaType="positive"
                 accent="rose"
@@ -48,7 +48,7 @@
 
             <x-ui.stat-card
                 title="Tinggi Gelombang Signifikan"
-                value="{{ $avgWave }} m"
+                value="{{ \App\Support\SeacastFormat::decimal($avgWave, 2) }} m"
                 subtitle="Prakiraan Rata-Rata WPP 573"
                 delta="Waspada"
                 deltaType="neutral"
@@ -57,16 +57,16 @@
 
             <x-ui.stat-card
                 title="Kesesuaian Habitat Tongkol"
-                value="{{ $tongkolHsi }}"
+                value="{{ \App\Support\SeacastFormat::decimal($tongkolHsi, 3) }}"
                 subtitle="Pendaratan Terbesar WPPNRI 573"
-                delta="Dominan"
-                deltaType="positive"
+                delta="Pendaratan #1"
+                deltaType="neutral"
                 accent="emerald"
             />
 
             <x-ui.stat-card
                 title="Proteksi Bycatch Megafauna"
-                value="{{ $safeBycatchPct }}%"
+                value="{{ \App\Support\SeacastFormat::decimal($safeBycatchPct, 1) }}%"
                 subtitle="Screening Lereng Batimetri Standar IOTC"
                 delta="Zona Aman"
                 deltaType="positive"
@@ -78,19 +78,19 @@
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
             <!-- Left 8 Cols: Leaflet GIS Ocean Map Container -->
             <div class="lg:col-span-8 bg-[#091F30] border border-[#244456] rounded-2xl p-4 shadow-xl flex flex-col space-y-3">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5">
                     <div class="flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping"></span>
-                        <h3 class="text-xs font-bold text-slate-100 uppercase tracking-wider">Canvas Geospasial Samudera Hindia (WPPNRI 573)</h3>
+                        <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-ping shrink-0"></span>
+                        <h2 class="text-xs font-bold text-slate-100 uppercase tracking-wider">Canvas Geospasial Samudera Hindia (WPPNRI 573)</h2>
                     </div>
-                    <span class="text-floor font-mono text-slate-400">EPSG:4326 &bull; Multi-Basemap GIS</span>
+                    <span class="text-floor font-mono text-slate-300">EPSG:4326 &bull; Multi-Basemap GIS</span>
                 </div>
 
                 <!-- Reusable Map Component with Alpine.js -->
                 <div 
                     x-data="seacastMap({ center: [110.5, -8.8], zoom: 6.8 })" 
                     x-init="initMap()" 
-                    class="w-full h-96 rounded-xl overflow-hidden relative bg-[#061524] border border-[#244456]/60"
+                    class="w-full h-80 sm:h-96 rounded-xl overflow-hidden relative bg-[#061524] border border-[#244456]/60"
                 >
                     <div x-ref="mapContainer" class="w-full h-full"></div>
 
@@ -106,15 +106,15 @@
 
                     <!-- Reset Controls -->
                     <div class="absolute top-3 right-3 z-[1000]">
-                        <button @click="resetView()" title="Fokus WPPNRI 573" class="p-2 rounded-xl bg-[#091F30]/90 border border-[#244456] text-cyan-400 hover:text-white shadow-lg text-xs">
+                        <button type="button" @click="resetView()" title="Fokus WPPNRI 573" aria-label="Fokus WPPNRI 573" class="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-xl bg-[#091F30]/90 border border-[#244456] text-cyan-400 hover:text-white shadow-lg text-xs">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                         </button>
                     </div>
                 </div>
 
-                <div class="flex items-center justify-between text-floor text-slate-400 pt-1">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-floor text-slate-300 pt-1">
                     <span>Pangkalan: PPN Prigi (Jatim) &bull; PPS Cilacap (Jateng)</span>
-                    <a href="{{ route('dashboard.dpi-radar') }}" class="text-cyan-400 hover:underline font-semibold">Buka Radar Penuh &rarr;</a>
+                    <a href="{{ route('dashboard.dpi-radar') }}" class="text-cyan-400 hover:underline font-semibold whitespace-nowrap">Buka Radar Penuh &rarr;</a>
                 </div>
             </div>
 
@@ -137,13 +137,13 @@
                                 <div class="flex items-center gap-2">
                                     <x-ui.badge :variant="$badgeVariant">{{ str_replace('_', ' ', $b->dom_zone) }}</x-ui.badge>
                                 </div>
-                                <span class="font-mono font-bold text-slate-200">{{ number_format($b->cell_count) }} Sel</span>
+                                <span class="font-mono font-bold text-slate-200">{{ \App\Support\SeacastFormat::integer($b->cell_count) }} Sel</span>
                             </div>
                         @endforeach
                     </div>
 
                     <x-slot:footer>
-                        Total Sel Terklasifikasi: {{ number_format($totalCells) }} Poligon WPP 573
+                        Total Sel Terklasifikasi: {{ \App\Support\SeacastFormat::integer($totalCells) }} Poligon WPP 573
                     </x-slot:footer>
                 </x-ui.card>
 

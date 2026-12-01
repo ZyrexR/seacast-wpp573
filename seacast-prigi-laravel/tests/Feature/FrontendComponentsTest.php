@@ -66,7 +66,7 @@ class FrontendComponentsTest extends TestCase
         $response->assertStatus(200);
         $response->assertSee('SEACAST');
         $response->assertSee('Scientific Ocean Intelligence');
-        $response->assertSee('resources/css/app.css');
+        $this->assertMatchesRegularExpression('/(resources\/css\/app\.css|build\/assets\/app-[^"]+\.css)/', $response->getContent());
         $response->assertSee('Beranda');
         $response->assertSee('Tentang SEACAST');
         $response->assertSee('Sains & Model', false);

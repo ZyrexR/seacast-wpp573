@@ -26,9 +26,9 @@
             <div>
                 <h5 class="text-xs font-bold text-slate-900 dark:text-slate-100 uppercase tracking-wider mb-3">Akses Operasional</h5>
                 <ul class="space-y-2 text-xs text-slate-600 dark:text-slate-400">
-                    <li><a href="{{ route('dashboard') }}" class="hover:text-cyan-500 transition-colors">Ruang Kendali Operasional</a></li>
-                    <li><a href="{{ route('dashboard.trip-planner') }}" class="hover:text-cyan-500 transition-colors">Trip Planner & SPB</a></li>
-                    <li><a href="{{ route('dashboard.dpi-radar') }}" class="hover:text-cyan-500 transition-colors">DPI Radar Spasial</a></li>
+                    <li><a href="{{ route('dashboard') }}" class="inline-flex items-center gap-1.5 hover:text-cyan-500 transition-colors"><span aria-hidden="true">🔒</span> Ruang Kendali Operasional <span class="text-floor">Login</span></a></li>
+                    <li><a href="{{ route('dashboard.trip-planner') }}" class="inline-flex items-center gap-1.5 hover:text-cyan-500 transition-colors"><span aria-hidden="true">🔒</span> Trip Planner &amp; SPB <span class="text-floor">Login</span></a></li>
+                    <li><a href="{{ route('dashboard.dpi-radar') }}" class="inline-flex items-center gap-1.5 hover:text-cyan-500 transition-colors"><span aria-hidden="true">🔒</span> DPI Radar Spasial <span class="text-floor">Login</span></a></li>
                     <li><a href="{{ route('login') }}" class="hover:text-cyan-500 transition-colors">Login Ruang Kendali</a></li>
                 </ul>
             </div>
@@ -37,9 +37,6 @@
         <div class="pt-6 border-t border-slate-200 dark:border-[#244456]/60 flex flex-col sm:flex-row items-center justify-between gap-4 text-floor text-slate-500 dark:text-slate-400">
             <div>
                 &copy; {{ date('Y') }} SEACAST — Scientific Ocean Intelligence & Fisheries Decision Support. Seluruh hak cipta dilindungi.
-            </div>
-            <div class="font-mono">
-                Laravel 13 &bull; PHP 8.3 &bull; Livewire 4 &bull; PostGIS 3.6
             </div>
         </div>
     </div>

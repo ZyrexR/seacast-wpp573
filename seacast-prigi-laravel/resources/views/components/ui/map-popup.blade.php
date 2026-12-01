@@ -14,7 +14,7 @@
 @endphp
 
 <!-- mapcn MapPopup Component -->
-<div {{ $attributes->merge(['class' => 'min-w-[240px] max-w-xs bg-slate-950/95 backdrop-blur-md border border-slate-800/90 rounded-xl shadow-2xl overflow-hidden p-3 text-slate-200 select-none']) }}>
+<div {{ $attributes->merge(['class' => 'w-[min(248px,calc(100vw-2rem))] max-w-[calc(100vw-2rem)] bg-slate-950/95 backdrop-blur-md border border-slate-800/90 rounded-xl shadow-2xl overflow-hidden p-3 text-slate-200 select-none']) }}>
     
     @if ($title || $badge)
         <div class="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-2 mb-2">

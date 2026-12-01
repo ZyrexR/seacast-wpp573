@@ -14,6 +14,7 @@
                 </div>
 
                 <!-- Demo Personas Notice -->
+                @if ($showDemoCredentials)
                 <div class="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
                     <div class="font-bold flex items-center gap-2">
                         <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
@@ -40,12 +41,13 @@
                         @endforeach
                     </div>
                 </div>
+                @endif
             </div>
 
             <!-- Right Login Form Card -->
             <div>
                 <x-ui.card title="Masuk Akun Pengguna" subtitle="Gunakan email terdaftar dan kata sandi Anda">
-                    <form action="{{ route('login.post') }}" method="POST" class="space-y-4">
+                    <form action="{{ route('login.post') }}" method="POST" class="space-y-4" x-data="{ passwordVisible: false, submitting: false }" @submit="submitting = true">
                         @csrf
 
                         <x-ui.input
@@ -55,6 +57,7 @@
                             label="Alamat Email Resmi"
                             value="{{ old('email') }}"
                             placeholder="nama@seacast.id"
+                            autocomplete="email"
                             :error="$errors->first('email')"
                             required
                             autofocus
@@ -63,27 +66,40 @@
                         <x-ui.input
                             id="password"
                             name="password"
-                            type="password"
+                            x-bind:type="passwordVisible ? 'text' : 'password'"
                             label="Kata Sandi Keamanan"
                             placeholder="••••••••••••"
+                            autocomplete="current-password"
                             :error="$errors->first('password')"
                             required
                         />
 
+                        <button type="button" @click="passwordVisible = !passwordVisible"
+                            :aria-label="passwordVisible ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'"
+                            class="min-h-11 min-w-11 inline-flex items-center justify-center rounded-lg text-slate-500 hover:text-cyan-600 dark:text-slate-300 dark:hover:text-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                            aria-controls="password">
+                            <span x-text="passwordVisible ? 'Sembunyikan sandi' : 'Lihat sandi'"></span>
+                        </button>
+
                         <div class="flex items-center justify-between text-xs">
-                            <label class="flex items-center gap-2 text-slate-600 dark:text-slate-400 cursor-pointer">
-                                <input type="checkbox" name="remember" class="rounded border-slate-300 dark:border-slate-700 text-cyan-600 focus:ring-cyan-500">
+                            <label for="remember" class="flex items-center gap-2 text-slate-600 dark:text-slate-400 cursor-pointer">
+                                <input id="remember" type="checkbox" name="remember" autocomplete="on" class="rounded border-slate-300 dark:border-slate-700 text-cyan-600 focus:ring-cyan-500">
                                 <span>Ingat sesi saya</span>
                             </label>
                             <span class="text-slate-400 text-floor">Session CSRF Protected</span>
                         </div>
 
                         <div class="pt-2">
-                            <x-ui.button type="submit" variant="primary" size="md" class="w-full">
-                                Masuk ke Ruang Kendali
-                            </x-ui.button>
+                            <button type="submit" :disabled="submitting" class="w-full inline-flex items-center justify-center rounded-xl bg-cyan-500 px-4 py-3 min-h-11 text-sm font-bold text-slate-950 hover:bg-cyan-400 disabled:cursor-wait disabled:opacity-60">
+                                <span x-show="!submitting">Masuk ke Ruang Kendali</span>
+                                <span x-show="submitting" x-cloak>Memproses...</span>
+                            </button>
                         </div>
                     </form>
+                    <div class="mt-5 space-y-3 text-xs text-slate-600 dark:text-slate-300">
+                        <p>Lupa kata sandi atau butuh akses akun? Hubungi Admin Operasional SEACAST / PPN Prigi.</p>
+                        <a href="{{ route('home') }}" class="inline-flex min-h-11 items-center font-semibold text-cyan-700 hover:text-cyan-500 dark:text-cyan-300">Kembali ke Beranda</a>
+                    </div>
                 </x-ui.card>
             </div>
         </div>

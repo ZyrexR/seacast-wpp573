@@ -5,7 +5,7 @@
     <title>Slip Rencana Operasional Melaut — {{ $trip->reference_no }}</title>
     <style>
         @page {
-            margin: 1.0cm 1.2cm;
+            margin: 0.7cm 1cm;
             size: A4 portrait;
         }
         body {
@@ -291,23 +291,33 @@
             text-align: justify;
             line-height: 1.3;
         }
+        .route-map { page-break-inside: avoid; margin: 4px 0; }
+        .route-map img { display: block; width: 100%; height: auto; }
+        .kop-logo { height: 55px; }
+        .kv-table td { padding: 1px 4px; font-size: 7.5pt; }
+        .sec-head { margin-top: 4px; margin-bottom: 2px; }
+        .sign-space { height: 22px; }
+        .sign-table, .token-row { margin-top: 5px; }
     </style>
 </head>
 <body>
     @php
-        $logoPath = public_path('images/brand/logo-full.png');
-        $logoDataUri = is_file($logoPath)
-            ? 'data:image/png;base64,' . base64_encode((string) file_get_contents($logoPath))
-            : null;
-
         $savedFuelPrice = $trip->total_fuel_liters > 0
             ? (int) round($trip->total_fuel_cost_rp / $trip->total_fuel_liters)
             : null;
         $savedOperationalCost = $trip->gross_revenue_rp - $trip->net_profit_rp;
         $savedOtherCosts = $savedOperationalCost - $trip->total_fuel_cost_rp;
+        $referenceWave = $zoneScreening['wave_height_m'] ?? null;
+        $referenceHsi = $referenceHsi ?? null;
+        $savedRate = $trip->distance_nm > 0 ? $trip->base_fuel_liters / (2 * $trip->distance_nm) : null;
+        $savedFishPrice = $trip->projected_catch_kg > 0 ? $trip->gross_revenue_rp / $trip->projected_catch_kg : null;
+        $fuelSpec = \App\Domain\Trip\Services\TripPlanningService::GT_SPECS[$trip->gt_class] ?? null;
+        $dailyOps = $fuelSpec ? \App\Domain\Trip\Services\TripPlanningService::DAILY_OPERATIONAL_SEARCH_NM * $fuelSpec['fuel_liters_per_nm'] : null;
+        $dailyOther = $fuelSpec && $savedFuelPrice !== null ? $fuelSpec['daily_provisions_cost_rp'] + round($dailyOps * $savedFuelPrice) : null;
+        $inferredDays = $dailyOther > 0 && $savedOtherCosts > 0 && $savedOtherCosts % $dailyOther === 0 ? (int) ($savedOtherCosts / $dailyOther) : null;
         $savedTariffLabel = match (true) {
-            $savedFuelPrice === 6800 && $trip->gt_class !== '> 30 GT' => 'Subsidi (asumsi, belum verifikasi izin)',
-            $savedFuelPrice === 15000 && $trip->gt_class === '> 30 GT' => 'Non subsidi (asumsi harga khusus 2026)',
+            $savedFuelPrice === 6800 && $trip->gt_class !== '> 30 GT' => 'Solar subsidi',
+            $savedFuelPrice === 15000 && $trip->gt_class === '> 30 GT' => 'Solar non-subsidi',
             default => 'Tarif rencana tersimpan',
         };
 
@@ -332,24 +342,29 @@
             'DANGER' => 'BAHAYA',
             default => $trip->wave_status,
         };
+        if ($referenceWave === null) {
+            $waveLabel = 'Belum tersedia';
+            $waveClass = 'pill-warn';
+        } else {
+            $waveLabel = $referenceWave > 2.5 ? 'BAHAYA' : ($referenceWave > 1.5 ? 'WASPADA' : 'AMAN');
+            $waveClass = $referenceWave > 2.5 ? 'pill-danger' : ($referenceWave > 1.5 ? 'pill-warn' : 'pill-ok');
+        }
+        $cleanName = static fn ($name) => preg_replace('/\s*\((?:Nelayan|Nakhoda|Nahkoda|Syahbandar|Peneliti|Admin)\)\s*$/iu', '', (string) $name);
     @endphp
 
     <!-- Kop Surat Resmi -->
     <table class="kop-table">
         <tr>
             <td style="width: 48%;">
-                @if ($logoDataUri)
-                    <img src="{{ $logoDataUri }}" alt="SEACAST" class="kop-logo">
-                @else
-                    <div class="kop-fallback">SEACAST</div>
-                    <div class="kop-sub">Platform Keputusan Melaut &amp; Intelijen Oseanografi WPPNRI 573</div>
-                @endif
+                <div class="kop-fallback">SEACAST</div>
+                <div class="kop-sub">SCIENTIFIC OCEAN INTELLIGENCE</div>
+                <div class="kop-sub">Platform Keputusan Melaut &amp; Intelijen Oseanografi WPPNRI 573</div>
             </td>
             <td class="doc-meta" style="width: 52%;">
                 <div class="doc-kicker">WPPNRI 573 &bull; Samudera Hindia Selatan Jawa</div>
                 <div class="doc-title">Slip Rencana Operasional Melaut</div>
                 <div class="doc-ref">{{ $trip->reference_no }}</div>
-                <div class="doc-date">Dicetak: {{ now()->timezone('Asia/Jakarta')->format('d M Y, H:i') }} WIB</div>
+                <div class="doc-date">Dicetak: {{ \App\Support\SeacastFormat::date(now()->timezone('Asia/Jakarta')) }}, {{ now()->timezone('Asia/Jakarta')->format('H:i') }} WIB</div>
             </td>
         </tr>
     </table>
@@ -361,7 +376,7 @@
         <div class="status-heading">{{ $screeningText }}</div>
     </div>
     <div class="status-note">
-        Screening dihitung dari jarak pelabuhan asal. Jalur resmi tetap wajib diverifikasi dari garis pantai; dokumen ini bukan persetujuan berlayar (SPB).
+        Screening jalur menggunakan jarak dari pelabuhan asal.
     </div>
 
     <!-- Bagian I & II -->
@@ -372,15 +387,15 @@
                 <table class="kv-table">
                     <tr>
                         <td class="k">Nama Kapal</td>
-                        <td class="v">{{ $trip->vessel_name }}</td>
+                        <td class="v">{{ $cleanName($trip->vessel_name) }}</td>
                     </tr>
                     <tr>
                         <td class="k">Nama Nakhoda</td>
-                        <td class="v">{{ $trip->skipper_name }}</td>
+                        <td class="v">{{ $cleanName($trip->skipper_name) }}</td>
                     </tr>
                     <tr>
                         <td class="k">Pelabuhan Pangkalan</td>
-                        <td class="v">{{ $trip->port_name }} ({{ $trip->port_code }})</td>
+                        <td class="v">{{ $trip->port_name }}</td>
                     </tr>
                     <tr>
                         <td class="k">Kelas Tonase</td>
@@ -388,11 +403,11 @@
                     </tr>
                     <tr>
                         <td class="k">Alat Tangkap</td>
-                        <td class="v">{{ $trip->gear_name }} ({{ $trip->gear_code }})</td>
+                        <td class="v">{{ $trip->gear_name }}</td>
                     </tr>
                     <tr>
                         <td class="k">Tanggal Berangkat</td>
-                        <td class="v">{{ $trip->departure_date->format('d F Y') }}</td>
+                        <td class="v">{{ \App\Support\SeacastFormat::date($trip->departure_date, true) }}</td>
                     </tr>
                 </table>
             </td>
@@ -409,15 +424,15 @@
                     </tr>
                     <tr>
                         <td class="k">Koordinat Desimal</td>
-                        <td class="v mono">{{ number_format($trip->target_lat, 4) }}°, {{ number_format($trip->target_lon, 4) }}°</td>
+                        <td class="v mono">{{ !empty($routeMapDataUri) ? \App\Support\SeacastFormat::decimal($trip->target_lat, 4).'°, '.\App\Support\SeacastFormat::decimal($trip->target_lon, 4).'°' : 'Koordinat tidak tersedia atau tidak valid' }}</td>
                     </tr>
                     <tr>
                         <td class="k">Jarak dari Pangkalan</td>
-                        <td class="v">{{ $trip->distance_nm }} NM (~{{ round($trip->distance_nm * 1.852, 1) }} km)</td>
+                        <td class="v">{{ \App\Support\SeacastFormat::decimal($trip->distance_nm, 1) }} NM (~{{ \App\Support\SeacastFormat::decimal($trip->distance_nm * 1.852, 1) }} km)</td>
                     </tr>
                     <tr>
                         <td class="k">Haluan Kompas</td>
-                        <td class="v">{{ $trip->bearing_degrees }}° ({{ $trip->compass_direction }})</td>
+                        <td class="v">{{ $trip->bearing_degrees === null ? '—' : \App\Support\SeacastFormat::decimal($trip->bearing_degrees, 1).'°' }} ({{ $trip->compass_direction }})</td>
                     </tr>
                     <tr>
                         <td class="k">Wilayah Pengelolaan</td>
@@ -428,36 +443,44 @@
         </tr>
     </table>
 
+    <div class="route-map">
+        <div class="sec-head">Peta Taktis Rute</div>
+        <div class="sub-note">Zonasi sel target: <strong>{{ ($zoneScreening['status'] ?? '') === 'available' ? $zoneScreening['zone'] : 'Belum tersedia' }}</strong>@if (($zoneScreening['match_type'] ?? '') === 'nearest') &bull; Acuan sel terdekat {{ \App\Support\SeacastFormat::decimal($zoneScreening['distance_km'], 1) }} km @endif. Pemeriksaan pada sel acuan, bukan seluruh lintasan.</div>
+        @if (!empty($routeMapDataUri))
+            <img src="{{ $routeMapDataUri }}" alt="Peta skematis pelabuhan dan titik sasaran">
+        @else
+            <div class="sub-note">Peta tidak tersedia: koordinat sasaran atau pelabuhan asal tidak valid.</div>
+        @endif
+    </div>
+
     <!-- Bagian III & IV -->
-    <table class="col-wrap" style="margin-top: 4px;">
+    <table class="col-wrap" style="margin-top: 4px; page-break-before: always;">
         <tr>
             <td class="col-left">
                 <div class="sec-head">III. Logistik Bahan Bakar (+15% Cadangan)</div>
                 <table class="kv-table">
                     <tr>
                         <td class="k">Konsumsi PP Basis</td>
-                        <td class="v">{{ number_format($trip->base_fuel_liters, 1) }} Liter</td>
+                        <td class="v">{{ \App\Support\SeacastFormat::decimal($trip->base_fuel_liters, 1) }} Liter @if ($savedRate !== null) ({{ \App\Support\SeacastFormat::decimal($savedRate, 2) }} L/NM) @endif</td>
                     </tr>
                     <tr>
                         <td class="k">Cadangan Wajib (+15%)</td>
-                        <td class="v">+{{ number_format($trip->safety_reserve_liters, 1) }} Liter</td>
+                        <td class="v">+{{ \App\Support\SeacastFormat::decimal($trip->safety_reserve_liters, 1) }} Liter</td>
                     </tr>
                     <tr>
                         <td class="k">Total Solar PP</td>
-                        <td class="v">{{ number_format($trip->total_fuel_liters, 1) }} Liter</td>
+                        <td class="v">{{ \App\Support\SeacastFormat::decimal($trip->total_fuel_liters, 1) }} Liter</td>
                     </tr>
                     <tr>
                         <td class="k">Biaya Solar PP</td>
-                        <td class="v">Rp {{ number_format($trip->total_fuel_cost_rp, 0, ',', '.') }} (@ Rp {{ $savedFuelPrice === null ? '-' : number_format($savedFuelPrice, 0, ',', '.') }}/L)</td>
+                        <td class="v">Rp {{ \App\Support\SeacastFormat::integer($trip->total_fuel_cost_rp) }} (@ Rp {{ $savedFuelPrice === null ? '-' : \App\Support\SeacastFormat::integer($savedFuelPrice) }}/L)</td>
                     </tr>
                     <tr>
                         <td class="k">Kategori Tarif</td>
                         <td class="v">{{ $savedTariffLabel }}</td>
                     </tr>
                 </table>
-                <div class="sub-note">
-                    Tarif berasal dari biaya &amp; liter tersimpan. Tarif subsidi memerlukan rekomendasi resmi; tarif non-subsidi dikonfirmasi di pelabuhan.
-                </div>
+                <div class="sub-note">Tarif dihitung dari biaya dan volume BBM tersimpan.</div>
             </td>
             <td class="col-right">
                 <div class="sec-head">IV. Keselamatan Oseanografi &amp; Lunar</div>
@@ -465,7 +488,7 @@
                     <tr>
                         <td class="k">Status Gelombang</td>
                         <td class="v">
-                            <span class="pill {{ $waveClass }}">{{ $waveLabel }} ({{ $trip->wave_height_m }} m)</span>
+                            <span class="pill {{ $waveClass }}">{{ $waveLabel }}@if ($referenceWave !== null) ({{ \App\Support\SeacastFormat::decimal($referenceWave, 2) }} m) @endif</span>
                         </td>
                     </tr>
                     <tr>
@@ -473,20 +496,15 @@
                         <td class="v">{{ $trip->moon_phase_name }}</td>
                     </tr>
                     <tr>
-                        <td class="k">Penilaian Gelombang</td>
+                        <td class="k">Skor HSI Acuan</td>
                         <td class="v">
-                            @if ($trip->wave_height_m > 2.5)
-                                Melewati ambang skenario; tunda &amp; cek peringatan resmi BMKG.
-                            @elseif ($trip->wave_height_m > 1.5)
-                                Waspada gelombang; periksa prakiraan terbaru sebelum bertolak.
-                            @else
-                                Di bawah ambang skenario; tetap pantau prakiraan maritim resmi.
-                            @endif
+                            {{ $referenceHsi === null ? 'Belum tersedia' : \App\Support\SeacastFormat::decimal($referenceHsi, 3) }}
+                            @if (($zoneScreening['match_type'] ?? '') === 'nearest') (sel terdekat {{ \App\Support\SeacastFormat::decimal($zoneScreening['distance_km'], 1) }} km) @elseif (($zoneScreening['match_type'] ?? '') === 'inside') (sel target) @endif
                         </td>
                     </tr>
                     <tr>
                         <td class="k">Faktor Lunar</td>
-                        <td class="v">Parameter skenario; bukan jaminan hasil tangkapan.</td>
+                        <td class="v">Fase bulan saat keberangkatan.</td>
                     </tr>
                 </table>
             </td>
@@ -501,25 +519,25 @@
                 <th style="width: 24%;">Proyeksi Tangkapan</th>
                 <th style="width: 25%;">Estimasi Penerimaan</th>
                 <th style="width: 25%;">Biaya Bahan Bakar</th>
-                <th style="width: 26%;">Margin Operasional Skenario</th>
+                <th style="width: 26%;">Margin Operasional</th>
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td>
-                    <div class="econ-val">{{ number_format($trip->projected_catch_kg, 0, ',', '.') }} kg</div>
+                    <div class="econ-val">{{ $referenceHsi === null ? 'Belum tersedia' : \App\Support\SeacastFormat::integer($trip->projected_catch_kg).' kg' }}</div>
                     <div class="econ-sub">{{ $trip->target_commodity }}</div>
                 </td>
                 <td>
-                    <div class="econ-val">Rp {{ number_format($trip->gross_revenue_rp, 0, ',', '.') }}</div>
-                    <div class="econ-sub">Harga acuan skenario</div>
+                    <div class="econ-val">{{ $referenceHsi === null ? 'Belum tersedia' : 'Rp '.\App\Support\SeacastFormat::integer($trip->gross_revenue_rp) }}</div>
+                    <div class="econ-sub">Harga tersimpan: {{ $savedFishPrice === null ? '—' : 'Rp '.\App\Support\SeacastFormat::integer($savedFishPrice).'/kg' }}</div>
                 </td>
                 <td>
-                    <div class="econ-val">Rp {{ number_format($trip->total_fuel_cost_rp, 0, ',', '.') }}</div>
+                    <div class="econ-val">Rp {{ \App\Support\SeacastFormat::integer($trip->total_fuel_cost_rp) }}</div>
                     <div class="econ-sub">Termasuk +15% cadangan</div>
                 </td>
                 <td style="background-color: #F8FAFC;">
-                    <div class="econ-val">Rp {{ number_format($trip->net_profit_rp, 0, ',', '.') }}</div>
+                    <div class="econ-val">{{ $referenceHsi === null ? 'Belum tersedia' : 'Rp '.\App\Support\SeacastFormat::integer($trip->net_profit_rp) }}</div>
                     <div class="econ-sub">Penerimaan dikurangi biaya tersimpan</div>
                 </td>
             </tr>
@@ -527,8 +545,14 @@
     </table>
 
     <div class="sub-note">
-        Total biaya operasional tersimpan: <strong>Rp {{ number_format($savedOperationalCost, 0, ',', '.') }}</strong>
-        (solar PP Rp {{ number_format($trip->total_fuel_cost_rp, 0, ',', '.') }}; biaya operasi &amp; logistik gabungan Rp {{ number_format($savedOtherCosts, 0, ',', '.') }}).
+        Total biaya operasional tersimpan: <strong>Rp {{ \App\Support\SeacastFormat::integer($savedOperationalCost) }}</strong>
+        (solar PP Rp {{ \App\Support\SeacastFormat::integer($trip->total_fuel_cost_rp) }}; biaya operasi &amp; logistik gabungan Rp {{ \App\Support\SeacastFormat::integer($savedOtherCosts) }}).
+        @if ($inferredDays !== null && $inferredDays <= 14)
+            Rincian yang cocok dengan standar saat ini: {{ $inferredDays }} hari × (perbekalan Rp {{ \App\Support\SeacastFormat::integer($fuelSpec['daily_provisions_cost_rp']) }} + BBM operasi {{ \App\Support\SeacastFormat::decimal($dailyOps, 1) }} L × Rp {{ \App\Support\SeacastFormat::integer($savedFuelPrice) }}/L).
+        @else
+            Rincian perbekalan dan BBM operasi tidak tersimpan secara terpisah.
+        @endif
+        Harga model saat ini mengacu pada Statistik PPN Prigi 2025; harga di tabel berasal dari rencana tersimpan.
         Biaya awak, perawatan kapal, dan retribusi pelabuhan belum diperhitungkan.
     </div>
 
@@ -545,8 +569,8 @@
                 <div>Mengetahui,</div>
                 <div style="font-weight: bold;">Nakhoda Kapal Penangkap Ikan</div>
                 <div class="sign-space"></div>
-                <div class="sign-name">( {{ $trip->skipper_name }} )</div>
-                <div class="sign-sub">{{ $trip->vessel_name }}</div>
+                <div class="sign-name">( {{ $cleanName($trip->skipper_name) }} )</div>
+                <div class="sign-sub">{{ $cleanName($trip->vessel_name) }}</div>
             </td>
             <td>
                 <div>Untuk pemeriksaan petugas,</div>
@@ -567,7 +591,7 @@
 
     <!-- Catatan Hukum & Simulasi -->
     <div class="footer-note">
-        <strong>Catatan Simulasi:</strong> Dokumen ini dicetak otomatis oleh sistem SEACAST. Proyeksi tangkapan dan keekonomian menggunakan skenario formula (<span class="mono">FORMULA_SCENARIO</span>) serta skor habitat proxy (<span class="mono">PROXY_HSI</span>), dan bukan merupakan jaminan hasil tangkapan. Status gelombang mencerminkan penilaian saat rencana disimpan. Verifikasi ulang prakiraan BMKG terbaru, jarak jalur resmi dari garis pantai, rekomendasi BBM, serta Surat Persetujuan Berlayar (SPB) sebelum berlayar.
+        <strong>Catatan Metodologi &amp; Kepatuhan:</strong> SEACAST adalah alat bantu perencanaan, bukan SPB atau peta navigasi resmi. Proyeksi menggunakan HSI proxy dan formula kapasitas kapal, bukan jaminan hasil. Zonasi dan gelombang berlaku pada sel acuan target, bukan seluruh lintasan. Verifikasi prakiraan BMKG, jarak jalur resmi dari garis pantai, dan rekomendasi tarif BBM sebelum melaut.
     </div>
 </body>
 </html>

@@ -40,7 +40,7 @@ class BmkgMaritimService
     {
         $normalizedKey = strtolower(trim($portKey));
         $portCode = self::PORT_MAP[$normalizedKey] ?? 'XO026';
-        $cacheKey = "seacast_bmkg_port_{$portCode}";
+        $cacheKey = "seacast_bmkg_port_v2_{$portCode}";
 
         return Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, function () use ($portCode, $normalizedKey) {
             $url = self::BASE_URL . "pelabuhan/{$portCode}.json";
@@ -51,7 +51,6 @@ class BmkgMaritimService
                         'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                         'Accept'     => 'application/json, text/plain, */*',
                     ])
-                    ->withoutVerifying()
                     ->get($url);
 
                 if ($response->successful()) {
@@ -75,7 +74,7 @@ class BmkgMaritimService
     {
         $normalizedKey = strtolower(trim($areaKey));
         $areaCode = self::OCEAN_MAP[$normalizedKey] ?? 'M.12';
-        $cacheKey = "seacast_bmkg_ocean_{$areaCode}";
+        $cacheKey = "seacast_bmkg_ocean_v2_{$areaCode}";
 
         return Cache::remember($cacheKey, self::CACHE_TTL_SECONDS, function () use ($areaCode, $normalizedKey) {
             $url = self::BASE_URL . "perairan/{$areaCode}.json";
@@ -86,7 +85,6 @@ class BmkgMaritimService
                         'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
                         'Accept'     => 'application/json, text/plain, */*',
                     ])
-                    ->withoutVerifying()
                     ->get($url);
 
                 if ($response->successful()) {
@@ -112,8 +110,10 @@ class BmkgMaritimService
         $oceanData = $this->getLiveOceanArea($hub);
 
         // Overall safety driven by the more severe wave condition (usually ocean offshore)
-        $maxWave = max((float)$portData['wave_height'], (float)$oceanData['wave_height']);
-        $safety = $this->evaluateSafety($maxWave);
+        $available = !($portData['is_fallback'] ?? true) && !($oceanData['is_fallback'] ?? true)
+            && is_numeric($portData['wave_height'] ?? null) && is_numeric($oceanData['wave_height'] ?? null);
+        $maxWave = $available ? max((float) $portData['wave_height'], (float) $oceanData['wave_height']) : null;
+        $safety = $available ? $this->evaluateSafety($maxWave) : null;
 
         return [
             'hub'              => strtoupper($hub),
@@ -121,6 +121,7 @@ class BmkgMaritimService
             'ocean_offshore'   => $oceanData,
             'max_wave_height'  => $maxWave,
             'overall_safety'   => $safety,
+            'available'        => $available,
             'synced_at'        => now('Asia/Jakarta')->toIso8601String(),
         ];
     }
@@ -165,25 +166,28 @@ class BmkgMaritimService
     protected function parsePortPayload(array $json): array
     {
         $f1 = $json['forecast_day1'][0] ?? [];
-        $waveHeight = (float)($f1['wave_height'] ?? 1.0);
+        if (!is_numeric($f1['wave_height'] ?? null) || (float) $f1['wave_height'] < 0) {
+            return $this->getFallbackPortData('');
+        }
+        $waveHeight = (float) $f1['wave_height'];
 
         return [
             'port_code'      => $json['code'] ?? 'XO026',
             'port_name'      => $json['name'] ?? 'Pelabuhan Perikanan',
-            'issued'         => $json['issued'] ?? now()->toDateTimeString(),
-            'valid_from'     => $json['valid_from'] ?? now()->toDateString(),
-            'valid_to'       => $json['valid_to'] ?? now()->addDays(3)->toDateString(),
-            'weather'        => $f1['weather'] ?? 'Cerah Berawan',
-            'temp_avg'       => (float)($f1['temp_avg'] ?? 27.0),
-            'rh_avg'         => (int)($f1['rh_avg'] ?? 80),
-            'wind_from'      => $f1['wind_from'] ?? 'Selatan',
-            'wind_speed'     => (float)($f1['wind_speed'] ?? 4.0),
-            'wind_gust'      => (float)($f1['wind_gust'] ?? 8.0),
-            'wave_cat'       => $f1['wave_cat'] ?? 'Rendah',
+            'issued'         => $json['issued'] ?? null,
+            'valid_from'     => $json['valid_from'] ?? null,
+            'valid_to'       => $json['valid_to'] ?? null,
+            'weather'        => $f1['weather'] ?? null,
+            'temp_avg'       => isset($f1['temp_avg']) ? (float) $f1['temp_avg'] : null,
+            'rh_avg'         => isset($f1['rh_avg']) ? (int) $f1['rh_avg'] : null,
+            'wind_from'      => $f1['wind_from'] ?? null,
+            'wind_speed'     => is_numeric($f1['wind_speed'] ?? null) ? (float) $f1['wind_speed'] : null,
+            'wind_gust'      => isset($f1['wind_gust']) ? (float) $f1['wind_gust'] : null,
+            'wave_cat'       => $f1['wave_cat'] ?? null,
             'wave_height'    => $waveHeight,
-            'current_to'     => $f1['current_to'] ?? 'Timur',
-            'current_speed'  => (float)($f1['current_speed'] ?? 0.65),
-            'tides'          => (float)($f1['tides'] ?? 0.0),
+            'current_to'     => $f1['current_to'] ?? null,
+            'current_speed'  => isset($f1['current_speed']) ? (float) $f1['current_speed'] : null,
+            'tides'          => isset($f1['tides']) ? (float) $f1['tides'] : null,
             'safety'         => $this->evaluateSafety($waveHeight),
             'is_fallback'    => false,
             'source'         => 'BMKG Maritim Pusat (Live API)',
@@ -196,24 +200,27 @@ class BmkgMaritimService
     protected function parseOceanPayload(array $json): array
     {
         $f1 = $json['forecast_day1'][0] ?? [];
-        $waveHeight = (float)($f1['wave_height'] ?? 1.8);
+        if (!is_numeric($f1['wave_height'] ?? null) || (float) $f1['wave_height'] < 0) {
+            return $this->getFallbackOceanData('');
+        }
+        $waveHeight = (float) $f1['wave_height'];
 
         return [
             'area_code'        => $json['code'] ?? 'M.12',
             'area_name'        => $json['name'] ?? 'Samudra Hindia Selatan Jawa',
-            'no_surat'         => $json['no_surat'] ?? 'B/ME.01.02/METOS/09/DMM/XI/2026',
-            'nama_prakirawan'  => $json['nama_prakirawan'] ?? 'BMKG Maritim',
-            'issued'           => $json['issued'] ?? now()->toDateTimeString(),
-            'valid_from'       => $json['valid_from'] ?? now()->toDateString(),
-            'valid_to'         => $json['valid_to'] ?? now()->addDays(3)->toDateString(),
-            'weather'          => $f1['weather'] ?? 'Berawan',
-            'wind_from'        => $f1['wind_from'] ?? 'Tenggara',
-            'wind_speed'       => (float)($f1['wind_speed'] ?? 6.0),
-            'wind_gust'        => (float)($f1['wind_gust'] ?? 12.0),
-            'wave_cat'         => $f1['wave_cat'] ?? 'Sedang',
+            'no_surat'         => $json['no_surat'] ?? null,
+            'nama_prakirawan'  => $json['nama_prakirawan'] ?? null,
+            'issued'           => $json['issued'] ?? null,
+            'valid_from'       => $json['valid_from'] ?? null,
+            'valid_to'         => $json['valid_to'] ?? null,
+            'weather'          => $f1['weather'] ?? null,
+            'wind_from'        => $f1['wind_from'] ?? null,
+            'wind_speed'       => isset($f1['wind_speed']) ? (float) $f1['wind_speed'] : null,
+            'wind_gust'        => isset($f1['wind_gust']) ? (float) $f1['wind_gust'] : null,
+            'wave_cat'         => $f1['wave_cat'] ?? null,
             'wave_height'      => $waveHeight,
-            'current_to'       => $f1['current_to'] ?? 'Barat Daya',
-            'current_speed'    => (float)($f1['current_speed'] ?? 1.5),
+            'current_to'       => $f1['current_to'] ?? null,
+            'current_speed'    => isset($f1['current_speed']) ? (float) $f1['current_speed'] : null,
             'safety'           => $this->evaluateSafety($waveHeight),
             'is_fallback'      => false,
             'source'           => 'BMKG Maritim Pusat (Live API)',
@@ -225,30 +232,7 @@ class BmkgMaritimService
      */
     protected function getFallbackPortData(string $portKey): array
     {
-        $isCilacap = str_contains($portKey, 'cilacap') || str_contains($portKey, 'xm001');
-        $waveHeight = $isCilacap ? 0.3 : 1.1;
-
-        return [
-            'port_code'      => $isCilacap ? 'XM001' : 'XO026',
-            'port_name'      => $isCilacap ? 'PPS Cilacap' : 'PPN Prigi',
-            'issued'         => now()->format('Y-m-d 00:00 UTC'),
-            'valid_from'     => now()->format('Y-m-d 00:00 UTC'),
-            'valid_to'       => now()->addDays(3)->format('Y-m-d 00:00 UTC'),
-            'weather'        => 'Berawan',
-            'temp_avg'       => 27.5,
-            'rh_avg'         => 82,
-            'wind_from'      => 'Selatan',
-            'wind_speed'     => 4.0,
-            'wind_gust'      => 8.0,
-            'wave_cat'       => 'Rendah',
-            'wave_height'    => $waveHeight,
-            'current_to'     => 'Timur',
-            'current_speed'  => 0.65,
-            'tides'          => 0.1,
-            'safety'         => $this->evaluateSafety($waveHeight),
-            'is_fallback'    => true,
-            'source'         => 'Klimatologi Oseanografi Musiman (Cadangan Aman)',
-        ];
+        return ['wave_height' => null, 'safety' => null, 'is_fallback' => true, 'source' => null];
     }
 
     /**
@@ -256,28 +240,6 @@ class BmkgMaritimService
      */
     protected function getFallbackOceanData(string $areaKey): array
     {
-        $isJateng = str_contains($areaKey, 'jateng') || str_contains($areaKey, 'm.10');
-        $waveHeight = $isJateng ? 1.6 : 1.8;
-
-        return [
-            'area_code'        => $isJateng ? 'M.10' : 'M.12',
-            'area_name'        => $isJateng ? 'Samudra Hindia selatan Jawa Tengah' : 'Samudra Hindia selatan Jawa Timur',
-            'no_surat'         => 'B/ME.01.02/METOS/OFFLINE-FALLBACK',
-            'nama_prakirawan'  => 'Prakirawan BMKG Pusat',
-            'issued'           => now()->format('Y-m-d 00:00 UTC'),
-            'valid_from'       => now()->format('Y-m-d 00:00 UTC'),
-            'valid_to'         => now()->addDays(3)->format('Y-m-d 00:00 UTC'),
-            'weather'          => 'Berawan',
-            'wind_from'        => 'Tenggara',
-            'wind_speed'       => 6.5,
-            'wind_gust'        => 12.0,
-            'wave_cat'         => 'Sedang',
-            'wave_height'      => $waveHeight,
-            'current_to'       => 'Barat Daya',
-            'current_speed'    => 1.45,
-            'safety'           => $this->evaluateSafety($waveHeight),
-            'is_fallback'      => true,
-            'source'           => 'Klimatologi Oseanografi Musiman (Cadangan Aman)',
-        ];
+        return ['wave_height' => null, 'safety' => null, 'is_fallback' => true, 'source' => null];
     }
 }

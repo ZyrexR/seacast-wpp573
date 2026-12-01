@@ -13,12 +13,12 @@
 
         <!-- 0. Brand Identity & Logo Suite -->
         <section class="space-y-6">
-            <div class="flex items-center justify-between border-b border-slate-200 dark:border-[#244456] pb-2">
-                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex items-center gap-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 dark:border-[#244456] pb-2">
+                <h3 class="text-lg font-bold text-slate-900 dark:text-white flex flex-wrap items-center gap-2">
                     <span>0. Identitas Brand & Logo SEACAST</span>
-                    <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 font-mono font-bold">Official V3</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300 font-mono font-bold whitespace-nowrap">Official V3</span>
                 </h3>
-                <span class="text-xs text-slate-500 font-mono"><code>&lt;x-ui.brand-logo /&gt;</code></span>
+                <span class="text-xs text-slate-600 dark:text-slate-400 font-mono"><code>&lt;x-ui.brand-logo /&gt;</code></span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
@@ -219,12 +219,12 @@
                         </x-ui.tabs>
                     </div>
 
-                    <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-[#244456]">
-                        <div class="space-y-1">
-                            <p class="text-xs font-semibold text-slate-500">16. Tooltip & 9. MapToolbar</p>
-                            <div class="flex items-center gap-3">
+                    <div class="flex flex-wrap items-start sm:items-center justify-between gap-4 pt-3 border-t border-slate-100 dark:border-[#244456]">
+                        <div class="space-y-2">
+                            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300">16. Tooltip & 9. MapToolbar</p>
+                            <div class="flex flex-wrap items-center gap-3">
                                 <x-ui.tooltip text="PPN Prigi: Lat -8.2833°, Lon 111.7275°">
-                                    <span class="px-2.5 py-1 rounded-lg bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 text-xs font-semibold cursor-help">
+                                    <span class="inline-flex items-center min-h-10 px-3 py-1.5 rounded-lg bg-cyan-100 dark:bg-cyan-950/60 text-cyan-800 dark:text-cyan-300 text-xs font-semibold cursor-help whitespace-nowrap">
                                         Arahkan kursor ke sini
                                     </span>
                                 </x-ui.tooltip>
@@ -233,7 +233,7 @@
                         </div>
 
                         <div>
-                            <p class="text-xs font-semibold text-slate-500 mb-1">10. Modal Dialog</p>
+                            <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">10. Modal Dialog</p>
                             <x-ui.button @click="$dispatch('open-modal', { name: 'demo-modal' })" variant="secondary" size="sm">
                                 Buka Modal Dialog
                             </x-ui.button>

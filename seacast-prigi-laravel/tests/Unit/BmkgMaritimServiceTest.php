@@ -129,9 +129,23 @@ class BmkgMaritimServiceTest extends TestCase
         $fallback = $this->service->getLivePortWeather('prigi');
 
         $this->assertNotNull($fallback);
-        $this->assertEquals('PPN Prigi', $fallback['port_name']);
         $this->assertArrayHasKey('wave_height', $fallback);
         $this->assertArrayHasKey('safety', $fallback);
         $this->assertTrue($fallback['is_fallback']);
+        $this->assertNull($fallback['wave_height']);
+        $this->assertNull($fallback['safety']);
+        $overview = $this->service->getMaritimeOverview('prigi');
+        $this->assertFalse($overview['available']);
+        $this->assertNull($overview['max_wave_height']);
+        $this->assertNull($overview['overall_safety']);
+    }
+
+    public function test_successful_but_empty_payload_does_not_invent_a_wave_forecast(): void
+    {
+        Http::fake(['https://maritim.bmkg.go.id/*' => Http::response([], 200)]);
+        $overview = $this->service->getMaritimeOverview('prigi');
+        $this->assertFalse($overview['available']);
+        $this->assertNull($overview['max_wave_height']);
+        $this->assertNull($overview['overall_safety']);
     }
 }

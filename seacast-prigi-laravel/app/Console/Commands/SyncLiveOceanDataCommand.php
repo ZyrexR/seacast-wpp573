@@ -61,21 +61,25 @@ class SyncLiveOceanDataCommand extends Command
                     [
                         [
                             'PPN Prigi (Jatim)',
-                            ($prigiOverview['port']['wave_height'] ?? '1.0') . ' m',
-                            ($prigiOverview['ocean_offshore']['wave_height'] ?? '1.8') . ' m',
-                            ($prigiOverview['max_wave_height'] ?? '1.8') . ' m',
-                            $prigiOverview['overall_safety']['label'] ?? 'AMAN',
+                            isset($prigiOverview['port']['wave_height']) ? $prigiOverview['port']['wave_height'] . ' m' : '—',
+                            isset($prigiOverview['ocean_offshore']['wave_height']) ? $prigiOverview['ocean_offshore']['wave_height'] . ' m' : '—',
+                            isset($prigiOverview['max_wave_height']) ? $prigiOverview['max_wave_height'] . ' m' : '—',
+                            $prigiOverview['overall_safety']['label'] ?? 'Data BMKG belum tersedia',
                         ],
                         [
                             'PPS Cilacap (Jateng)',
-                            ($cilacapOverview['port']['wave_height'] ?? '1.0') . ' m',
-                            ($cilacapOverview['ocean_offshore']['wave_height'] ?? '1.8') . ' m',
-                            ($cilacapOverview['max_wave_height'] ?? '1.8') . ' m',
-                            $cilacapOverview['overall_safety']['label'] ?? 'AMAN',
+                            isset($cilacapOverview['port']['wave_height']) ? $cilacapOverview['port']['wave_height'] . ' m' : '—',
+                            isset($cilacapOverview['ocean_offshore']['wave_height']) ? $cilacapOverview['ocean_offshore']['wave_height'] . ' m' : '—',
+                            isset($cilacapOverview['max_wave_height']) ? $cilacapOverview['max_wave_height'] . ' m' : '—',
+                            $cilacapOverview['overall_safety']['label'] ?? 'Data BMKG belum tersedia',
                         ],
                     ]
                 );
-                $this->line("   <fg=green>✓ BMKG Live forecasts fetched and cached successfully.</>");
+                if ($prigiOverview['available'] && $cilacapOverview['available']) {
+                    $this->line('   BMKG forecasts fetched and cached successfully.');
+                } else {
+                    $this->warn('   Data BMKG belum tersedia untuk satu atau lebih wilayah.');
+                }
             } catch (\Throwable $e) {
                 $this->warn("   ⚠️ Warning: BMKG sync encountered an error: " . $e->getMessage());
                 Log::warning("SEACAST SyncLive: BMKG fetch warning: " . $e->getMessage());

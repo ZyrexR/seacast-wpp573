@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,15 +18,11 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=inter:400,500,600,700,800,900|jetbrains-mono:400,600,700&display=swap" rel="stylesheet" />
 
-    <!-- Leaflet Engine & Map Styling -->
-    <link rel="stylesheet" href="{{ asset('vendor/leaflet/leaflet.css') }}" />
-    <script src="{{ asset('vendor/leaflet/leaflet.js') }}"></script>
-
     <!-- Compiled Assets -->
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>
-<body class="bg-[#F6F9FB] dark:bg-[#071B2B] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col antialiased">
+<body class="bg-[#071B2B] text-[#EEF5F9] min-h-screen flex flex-col antialiased">
     <!-- Public Navbar Component -->
     <x-public.navbar />
 

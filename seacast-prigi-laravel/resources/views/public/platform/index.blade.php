@@ -23,7 +23,7 @@
 
                 <x-ui.card title="Tingkat 2: PostGIS Spasial">
                     <p class="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                        Grid kanonikal 8.129 sel poligon (SRID 4326) dengan indeks GiST untuk query spasial dan agregasi ubin vektor MVT instan.
+                        Grid kanonikal {{ \App\Support\SeacastFormat::integer(8129) }} sel poligon (SRID 4326) dengan indeks GiST untuk query spasial dan agregasi ubin vektor MVT instan.
                     </p>
                 </x-ui.card>
 

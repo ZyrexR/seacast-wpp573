@@ -98,12 +98,21 @@ class FleetAnalyticsService
         } else {
             $totalVessels = $fleet->sum('vessel_count');
             $classes = $fleet->map(function ($row) {
+                $zones = $row->recommended_dom_zones;
+                if (!is_array($zones) || empty($zones)) {
+                    $zones = match (true) {
+                        str_contains((string)$row->gt_class, '< 10') => ['Z1_PFG_INSHORE'],
+                        str_contains((string)$row->gt_class, '10 - 20') => ['Z1_PFG_INSHORE', 'Z2_PFG_OFFSHORE'],
+                        default => ['Z2_PFG_OFFSHORE', 'Z3_FEEDING_CORE'],
+                    };
+                }
+
                 return [
                     'gt_class' => $row->gt_class,
                     'vessel_count' => (int)$row->vessel_count,
                     'pct_fleet' => (float)$row->pct_fleet,
                     'max_range_nm' => (float)$row->max_range_nm,
-                    'recommended_dom_zones' => $row->recommended_dom_zones,
+                    'recommended_dom_zones' => $zones,
                 ];
             })->toArray();
         }

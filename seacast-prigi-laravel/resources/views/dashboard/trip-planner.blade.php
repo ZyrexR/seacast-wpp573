@@ -1,13 +1,33 @@
 <x-layouts.dashboard title="Rencana Operasional Melaut — SEACAST">
 
-    <div class="space-y-6 max-w-7xl mx-auto pb-12" x-data="tripPlanner({
+    <div class="trip-planner-ui space-y-6 max-w-7xl mx-auto pb-12" x-data="tripPlanner({
         initialTarget: {{ Js::from($initialTarget) }},
         initialPlan: {{ Js::from($initialPlan) }},
+        predictionRange: {{ Js::from($predictionRange) }},
+        ports: {{ Js::from($ports) }},
+        radarUrl: '{{ route('dashboard.dpi-radar') }}',
         calcUrl: '{{ route('dashboard.trip-planner.calculate') }}',
         recommendUrl: '{{ route('dashboard.trip-planner.recommendations') }}',
         gpxBaseUrl: '{{ route('dashboard.trip-planner.recommendations.gpx') }}',
+        gridCellCount: {{ Js::from($gridCellCount) }},
         csrf: '{{ csrf_token() }}'
     })">
+
+        <!-- Top Header & Context -->
+        <div x-show="operationError" x-cloak class="mb-4" role="alert">
+            <x-ui.alert variant="danger" title="Permintaan belum berhasil">
+                <span x-text="operationError"></span>
+                <button type="button" @click="retryLastOperation()" class="ml-2 underline font-bold">Coba Lagi</button>
+            </x-ui.alert>
+        </div>
+        <div x-show="isLoading" x-cloak class="mb-4 flex items-center gap-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 text-cyan-100" role="status" aria-live="polite">
+            <svg class="h-5 w-5 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"/><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/></svg>
+            <span class="text-xs font-semibold">Menghitung rute &amp; kondisi laut...</span>
+        </div>
+        <div x-show="saveLoading || downloadLoading" x-cloak class="mb-4 flex items-center gap-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-4 py-3 text-cyan-100" role="status" aria-live="polite">
+            <span class="h-5 w-5 animate-spin rounded-full border-2 border-cyan-300/30 border-t-cyan-300" aria-hidden="true"></span>
+            <span class="text-xs font-semibold" x-text="saveLoading ? 'Menyimpan rencana pelayaran...' : (downloadLoading === 'pdf' ? 'Menyiapkan dokumen PDF...' : 'Menyiapkan berkas GPX...')"></span>
+        </div>
 
         <!-- Top Header & Context -->
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-[#244456] pb-5">
@@ -32,33 +52,33 @@
         </div>
 
         <!-- Navigation Tabs -->
-        <div class="flex items-center gap-2 border-b border-[#244456] pb-1">
+        <div class="flex flex-wrap sm:flex-nowrap items-stretch gap-2 border-b border-[#244456] pb-1 overflow-x-auto">
             <button type="button" @click="activeTab = 'planner'"
-                    :class="activeTab === 'planner' ? 'bg-[#091F30] text-cyan-400 border-[#244456] border-b-cyan-500 font-bold' : 'text-slate-400 hover:text-slate-200 border-transparent'"
-                    class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm border-t border-x transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    :class="activeTab === 'planner' ? 'bg-[#091F30] text-cyan-400 border-[#244456] border-b-cyan-500 font-bold' : 'text-slate-300 hover:text-white border-transparent'"
+                    class="px-3.5 py-2.5 min-h-11 rounded-t-xl text-xs sm:text-sm border-t border-x transition flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
                 </svg>
-                Kalkulator & Rencana Baru
+                <span>Kalkulator &amp; Rencana</span>
             </button>
             <button type="button" @click="activeTab = 'my_trips'"
-                    :class="activeTab === 'my_trips' ? 'bg-[#091F30] text-cyan-400 border-[#244456] border-b-cyan-500 font-bold' : 'text-slate-400 hover:text-slate-200 border-transparent'"
-                    class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm border-t border-x transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    :class="activeTab === 'my_trips' ? 'bg-[#091F30] text-cyan-400 border-[#244456] border-b-cyan-500 font-bold' : 'text-slate-300 hover:text-white border-transparent'"
+                    class="px-3.5 py-2.5 min-h-11 rounded-t-xl text-xs sm:text-sm border-t border-x transition flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
-                Riwayat Melaut Saya
-                <span class="px-1.5 py-0.5 rounded-full text-floor font-mono bg-cyan-500/20 text-cyan-300">{{ count($myTrips) }}</span>
+                <span>Riwayat Melaut</span>
+                <span class="px-1.5 py-0.5 rounded-full text-floor font-mono bg-cyan-500/20 text-cyan-300 shrink-0">{{ count($myTrips) }}</span>
             </button>
             @if ($adminLogbook !== null)
             <button type="button" @click="activeTab = 'admin_logbook'"
-                    :class="activeTab === 'admin_logbook' ? 'bg-[#091F30] text-amber-400 border-[#244456] border-b-amber-500 font-bold' : 'text-slate-400 hover:text-slate-200 border-transparent'"
-                    class="px-4 py-2.5 rounded-t-xl text-xs sm:text-sm border-t border-x transition flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    :class="activeTab === 'admin_logbook' ? 'bg-[#091F30] text-amber-400 border-[#244456] border-b-amber-500 font-bold' : 'text-slate-300 hover:text-white border-transparent'"
+                    class="px-3.5 py-2.5 min-h-11 rounded-t-xl text-xs sm:text-sm border-t border-x transition flex items-center gap-2 whitespace-nowrap">
+                <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                 </svg>
-                Buku Log Pelabuhan (Syahbandar)
-                <span class="px-1.5 py-0.5 rounded-full text-floor font-mono bg-amber-500/20 text-amber-300">{{ count($adminLogbook) }}</span>
+                <span>Log Pelabuhan</span>
+                <span class="px-1.5 py-0.5 rounded-full text-floor font-mono bg-amber-500/20 text-amber-300 shrink-0">{{ count($adminLogbook) }}</span>
             </button>
             @endif
         </div>
@@ -113,21 +133,31 @@
                         </p>
                     </div>
                     <div class="flex flex-wrap items-center gap-2 shrink-0">
-                        <button type="button" @click="fetchRecommendations()" :disabled="recLoading"
+                        <button type="button" @click="fetchRecommendations()" :disabled="recLoading || isLoading || saveLoading"
                                 class="inline-flex items-center gap-1.5 px-3 py-2 bg-cyan-500 hover:bg-cyan-400 disabled:opacity-60 text-slate-950 font-bold text-xs rounded-xl transition cursor-pointer">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                             </svg>
-                            <span x-text="recLoading ? 'Memindai 8.129 Sel...' : 'Cari Top-5 Titik Optimal'"></span>
+                            <span x-text="recLoading ? `Memindai ${formatInteger(gridCellCount)} sel...` : 'Cari Top-5 Titik Optimal'"></span>
                         </button>
-                        <a :href="gpxExportUrl()"
+                        <button type="button" @click="downloadFile(gpxExportUrl(), 'gpx')" :disabled="!!downloadLoading || recLoading"
                            class="inline-flex items-center gap-1.5 px-3 py-2 bg-[#071B2B] hover:bg-[#12364A] text-cyan-300 border border-[#244456] font-semibold text-xs rounded-xl transition">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                             </svg>
-                            <span>Download GPX (GPS Kapal)</span>
-                        </a>
+                            <span x-text="downloadLoading === 'gpx' ? 'Menyiapkan GPX...' : 'Download GPX (GPS Kapal)'"></span>
+                        </button>
                     </div>
+                </div>
+
+                <div x-show="recError" x-cloak role="alert">
+                    <x-ui.alert variant="danger" title="Rekomendasi belum tersedia">
+                        <span x-text="recError"></span>
+                        <button type="button" @click="fetchRecommendations()" :disabled="recLoading" class="ml-2 underline font-bold">Coba Lagi</button>
+                    </x-ui.alert>
+                </div>
+                <div x-show="recLoading" x-cloak class="flex items-center gap-2 text-xs text-cyan-200" role="status" aria-live="polite">
+                    <span class="h-4 w-4 animate-spin rounded-full border-2 border-cyan-300/30 border-t-cyan-300"></span>Memindai rekomendasi titik tangkap...
                 </div>
 
                 <template x-if="recLoaded && recommendations.length === 0">
@@ -143,7 +173,7 @@
                                 <div class="space-y-1">
                                     <div class="flex items-center justify-between gap-1">
                                         <span class="px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 font-mono font-bold text-[10px]" x-text="'#' + (idx + 1)"></span>
-                                        <span class="font-mono text-[10px] text-emerald-400 font-bold" x-text="'HSI ' + Number(rec.hsi_score).toFixed(3)"></span>
+                                        <span class="font-mono text-[10px] text-emerald-400 font-bold" x-text="'HSI ' + formatDecimal(rec.hsi_score, 3)"></span>
                                     </div>
                                     <div class="font-mono text-[11px] font-bold text-white truncate" x-text="rec.cell_id"></div>
                                     <div class="font-mono text-[10px] text-slate-400" x-text="rec.distance_nm + ' NM (' + rec.compass_direction + ') • ' + rec.wave_height_m + 'm'"></div>
@@ -162,18 +192,18 @@
 
             <!-- Full-Width Parameter Form (Slide 1) -->
             <div class="bg-[#091F30] border border-[#244456] rounded-2xl p-5 sm:p-6 space-y-5">
-                    <div class="flex items-center justify-between border-b border-[#244456] pb-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#244456] pb-3">
                         <h2 class="text-sm font-bold text-white flex items-center gap-2">
-                            <svg class="w-4 h-4 text-cyan-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                             </svg>
                             Parameter Pelayaran &amp; Kapal
                         </h2>
-                        <span class="text-floor font-mono text-cyan-400" x-text="plan.reference_no"></span>
+                        <span class="text-floor font-mono text-cyan-400 whitespace-nowrap" x-text="plan.reference_no"></span>
                     </div>
 
-                    <form id="tripPlannerForm" action="{{ route('dashboard.trip-planner.store') }}" method="POST" class="space-y-4">
+        <form id="tripPlannerForm" action="{{ route('dashboard.trip-planner.store') }}" method="POST" class="space-y-4" @submit="saveTrip($event)">
                         @csrf
                         <input type="hidden" name="cell_id" :value="form.cell_id || plan.cell_id || ''">
                         <input type="hidden" name="hsi_score" :value="form.hsi_score">
@@ -197,6 +227,12 @@
                                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Tanggal Melaut</label>
                                 <input type="date" name="departure_date" x-model="form.departure_date" @change="recalculate()"
                                        class="w-full bg-[#071B2B] border border-[#244456] rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-cyan-400">
+                                @if ($predictionRange['min'] && $predictionRange['max'])
+                                    <p class="text-xs text-slate-300 mt-1">Data oseanografi tersedia: {{ \App\Support\SeacastFormat::date($predictionRange['min']) }} – {{ \App\Support\SeacastFormat::date($predictionRange['max']) }}.</p>
+                                    <p x-show="form.departure_date < predictionRange.min || form.departure_date > predictionRange.max" class="text-xs text-amber-300 mt-1">Data gelombang, HSI, dan zona belum tersedia untuk tanggal ini.</p>
+                                @else
+                                    <p class="text-xs text-amber-300 mt-1">Data prakiraan belum tersedia.</p>
+                                @endif
                             </div>
                             <div>
                                 <label class="block text-xs font-semibold text-slate-300 mb-1.5">Kelas Tonase Kapal (GT)</label>
@@ -262,14 +298,14 @@
                                 <div>
                                     <div class="relative">
                                         <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[10px] font-mono text-slate-400">Lat:</span>
-                                        <input type="number" step="0.0001" name="target_lat" x-model.number="form.target_lat" @input.debounce.400ms="targetChanged()"
+                                        <input type="number" step="0.0001" name="target_lat" x-model.number="form.target_lat" @input="targetChanged()"
                                                class="w-full bg-[#071B2B] border border-[#244456] rounded-xl pl-10 pr-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-cyan-400">
                                     </div>
                                 </div>
                                 <div>
                                     <div class="relative">
                                         <span class="absolute inset-y-0 left-0 pl-2.5 flex items-center text-[10px] font-mono text-slate-400">Lon:</span>
-                                        <input type="number" step="0.0001" name="target_lon" x-model.number="form.target_lon" @input.debounce.400ms="targetChanged()"
+                                        <input type="number" step="0.0001" name="target_lon" x-model.number="form.target_lon" @input="targetChanged()"
                                                class="w-full bg-[#071B2B] border border-[#244456] rounded-xl pl-10 pr-2 py-2 text-xs text-white font-mono focus:outline-none focus:border-cyan-400">
                                     </div>
                                 </div>
@@ -278,6 +314,23 @@
                                 <span>Format Presisi DMS:</span>
                                 <span x-text="plan.target_coordinates.dms"></span>
                             </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <p class="text-xs font-semibold text-slate-300">Peta rute: klik peta atau geser titik target untuk memilih lokasi.</p>
+                            <div class="relative rounded-xl overflow-hidden border border-slate-500">
+                                <div x-ref="routeMap" class="h-[260px] md:h-[320px] w-full" aria-label="Peta rute pelabuhan dan titik target"></div>
+                                <div class="absolute z-[500] top-2 right-2 flex flex-col gap-2">
+                                    <button type="button" @click="resetRoute()" class="min-h-11 min-w-11 rounded-lg bg-white text-slate-900 border border-slate-600 px-3 text-xs font-bold shadow">Reset Rute</button>
+                                    <a :href="radarUrl()" class="min-h-11 min-w-11 flex items-center justify-center rounded-lg bg-white text-slate-900 border border-slate-600 px-3 text-xs font-bold shadow">Buka di DPI Radar</a>
+                                </div>
+                            </div>
+                            <p class="rounded-lg bg-slate-100 text-slate-900 px-3 py-2 text-xs font-semibold" aria-live="polite">
+                                <span x-text="`${formatDecimal(form.target_lat, 4)}°, ${formatDecimal(form.target_lon, 4)}°`"></span>
+                                <span x-show="isLoading"> · Menghitung rute...</span>
+                                <span x-show="!isLoading && !errorMessage" x-text="` · ${formatDecimal(plan.navigation?.distance_nm, 1)} NM · Haluan ${formatDecimal(plan.navigation?.bearing_degrees, 0)}°`"></span>
+                            </p>
+                            <p class="text-xs text-slate-300">Zonasi sel target: <strong x-text="isLoading ? 'Memeriksa...' : (plan.zone_screening?.zone || 'Belum tersedia')"></strong><span x-show="!isLoading && plan.zone_screening?.match_type === 'nearest'" x-text="` · Acuan sel terdekat ${formatDecimal(plan.zone_screening.distance_km, 1)} km`"></span>. Pemeriksaan pada sel acuan, bukan seluruh lintasan laut.</p>
                         </div>
 
                         <!-- Operational Notes -->
@@ -300,7 +353,12 @@
                                 </svg>
                             </button>
                         </div>
-                        <p x-show="errorMessage" x-text="errorMessage" role="alert" class="text-xs text-rose-300"></p>
+                        <div x-show="errorMessage" x-cloak role="alert">
+                            <x-ui.alert variant="danger" title="Perhitungan belum berhasil">
+                                <span x-text="errorMessage"></span>
+                                <button type="button" @click="recalculate()" :disabled="isLoading" class="ml-2 underline font-bold">Coba Lagi</button>
+                            </x-ui.alert>
+                        </div>
                     </form>
             </div>
             </div><!-- end SLIDE 1 -->
@@ -322,20 +380,27 @@
                         </div>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <a :href="gpxExportUrl()"
+                        <button type="button" @click="downloadFile(gpxExportUrl(), 'gpx')" :disabled="!!downloadLoading || saveLoading"
                            class="inline-flex items-center gap-1.5 px-3 py-2 bg-[#071B2B] hover:bg-[#12364A] text-cyan-300 border border-[#244456] font-semibold text-xs rounded-xl transition">
                             <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                            <span>Download GPX</span>
-                        </a>
+                            <span x-text="downloadLoading === 'gpx' ? 'Menyiapkan GPX...' : 'Download GPX'"></span>
+                        </button>
                         <button type="submit" form="tripPlannerForm"
-                                :disabled="isLoading || !!errorMessage"
+                                :disabled="isLoading || saveLoading || !!errorMessage"
                                 class="py-2 px-4 bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-black rounded-xl text-xs transition active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed shadow-md flex items-center justify-center gap-2 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4" />
                             </svg>
-                            <span>Simpan Rencana Pelayaran</span>
+                            <span x-text="saveLoading ? 'Menyimpan rencana...' : 'Simpan Rencana Pelayaran'"></span>
                         </button>
                     </div>
+                </div>
+
+                <div x-show="safetyWarnings().length > 0" x-cloak class="p-4 rounded-xl border border-rose-500/50 bg-rose-500/15 text-rose-100 shadow-lg" role="alert">
+                    <h2 class="text-sm font-black uppercase tracking-wide">Peringatan Keselamatan — Tinjau Sebelum Berangkat</h2>
+                    <ul class="mt-2 list-disc pl-5 space-y-1 text-xs">
+                        <template x-for="warning in safetyWarnings()" :key="warning"><li x-text="warning"></li></template>
+                    </ul>
                 </div>
 
                 <!-- Regulatory & Advisory Banner -->
@@ -494,7 +559,7 @@
                                           'bg-amber-500/20 text-amber-300 border border-amber-500/40': (plan.wave_source !== 'BMKG_INAWAVES_POINT_FORECAST' || plan.wave_safety.status === 'CAUTION' || plan.wave_safety.status === 'WASPADA') && plan.wave_safety.status !== 'DANGER',
                                           'bg-rose-500/20 text-rose-300 border border-rose-500/40': plan.wave_safety.status === 'DANGER' || plan.wave_safety.status === 'BAHAYA GELOMBANG EKSTREM'
                                       }"
-                                      x-text="plan.wave_safety.status === 'DANGER' ? 'BAHAYA: PERIKSA SUMBER' : (plan.wave_source === 'BMKG_INAWAVES_POINT_FORECAST' ? (plan.wave_safety.status_label || plan.wave_safety.status) : 'BELUM TERVERIFIKASI')">
+                                      x-text="plan.wave_safety.status_label || 'Belum tersedia'">
                                 </span>
                             </div>
 
@@ -502,7 +567,7 @@
                                 <div class="p-3 rounded-xl bg-[#071B2B] border border-[#244456]/60">
                                     <div class="text-[10px] text-slate-400">Tinggi Gelombang (SWH)</div>
                                     <div class="text-base font-black text-white font-mono mt-0.5">
-                                        <span x-text="plan.wave_safety.wave_height_m"></span> <span class="text-xs text-slate-300 font-sans font-normal">meter</span>
+                                        <span x-text="plan.wave_safety.wave_height_m == null ? 'Belum tersedia' : formatDecimal(plan.wave_safety.wave_height_m, 2) + ' m'"></span>
                                     </div>
                                     <div class="text-[10px] text-slate-400 mt-0.5">
                                         <span x-text="plan.wave_safety.advice || plan.wave_safety.message"></span>
@@ -527,7 +592,7 @@
                                     </div>
                                 </template>
                                 <template x-if="plan.wave_source !== 'BMKG_INAWAVES_POINT_FORECAST'">
-                                    <p>Prakiraan BMKG untuk tanggal dan titik ini belum tersedia. Angka gelombang di atas adalah nilai cadangan untuk simulasi; verifikasi cuaca sebelum berangkat.</p>
+                                    <p x-text="plan.wave_source === 'DAILY_PREDICTION_CELL' ? 'Gelombang berasal dari prediksi pada sel acuan.' : 'Data prakiraan belum tersedia.'"></p>
                                 </template>
                             </div>
                             <div class="text-[11px] text-slate-300 border-t border-[#244456]/60 pt-2">
@@ -601,17 +666,18 @@
                     </div>
 
                     <!-- Metric Row 3: HSI Catch & Economic Profit Projection -->
-                    <div class="bg-gradient-to-br from-[#091F30] to-[#0D2B3E] border border-cyan-500/30 rounded-2xl p-5 space-y-4">
-                        <div class="flex items-center justify-between border-b border-[#244456] pb-3">
-                            <span class="text-xs font-bold text-white flex items-center gap-2">
-                                <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <div x-show="plan.catch_projection.hsi_score == null" class="rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-sm text-amber-200">HSI dan proyeksi tangkapan belum tersedia untuk titik dan tanggal ini.</div>
+                    <div x-show="plan.catch_projection.hsi_score != null" class="bg-gradient-to-br from-[#091F30] to-[#0D2B3E] border border-cyan-500/30 rounded-2xl p-5 space-y-4">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#244456] pb-3">
+                            <span class="text-xs font-bold text-white flex flex-wrap items-center gap-1.5">
+                                <svg class="w-4 h-4 text-emerald-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                 </svg>
-                                Proyeksi Tangkapan & Margin Operasional
-                                <span class="text-cyan-300 font-mono" x-text="plan.estimate_source === 'TEMPORAL_CPUE_CALIBRATED' ? '(CPUE Terkalibrasi)' : '(Skenario Formula HSI)'"></span>
+                                <span>Proyeksi Tangkapan &amp; Margin</span>
+                                <span class="text-cyan-300 font-mono text-[11px]" x-text="plan.estimate_source === 'TEMPORAL_CPUE_CALIBRATED' ? '(CPUE Terkalibrasi)' : '(Skenario Formula HSI)'"></span>
                             </span>
-                            <span class="text-floor font-mono text-cyan-300">
-                                HSI Score: <strong x-text="plan.catch_projection.hsi_score"></strong> (<span x-text="plan.catch_projection.hsi_category || (plan.catch_projection.hsi_score >= 0.7 ? 'Tinggi' : (plan.catch_projection.hsi_score >= 0.55 ? 'Sedang' : 'Rendah'))"></span>)
+                            <span class="text-floor font-mono text-cyan-300 whitespace-nowrap">
+                                HSI Score: <strong x-text="formatDecimal(plan.catch_projection.hsi_score, 3)"></strong> (<span x-text="plan.catch_projection.hsi_category || (plan.catch_projection.hsi_score >= 0.7 ? 'Tinggi' : (plan.catch_projection.hsi_score >= 0.55 ? 'Sedang' : 'Rendah'))"></span>)
                             </span>
                         </div>
 
@@ -659,40 +725,40 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-[11px]">
                                 <div class="space-y-1 text-slate-300">
                                     <div class="text-[10px] font-sans font-semibold text-slate-400 uppercase">Komponen Biaya Operasional</div>
-                                    <div class="flex justify-between">
+                                    <div class="flex justify-between gap-3">
                                         <span>BBM PP (+15% safety, <span x-text="plan.fuel.total_fuel_liters"></span> L):</span>
-                                        <span class="text-white" x-text="formatRupiah(plan.fuel.total_fuel_cost_rp)"></span>
+                                        <span class="text-white whitespace-nowrap shrink-0" x-text="formatRupiah(plan.fuel.total_fuel_cost_rp)"></span>
                                     </div>
-                                    <div class="flex justify-between">
+                                    <div class="flex justify-between gap-3">
                                         <span>BBM Ops (<span x-text="plan.daily_ops_fuel_liters ?? 0"></span> L/hari &times; <span x-text="plan.trip_days ?? 1"></span> hari):</span>
-                                        <span class="text-white" x-text="formatRupiah(plan.economics.operational_fuel_cost_rp ?? 0)"></span>
+                                        <span class="text-white whitespace-nowrap shrink-0" x-text="formatRupiah(plan.economics.operational_fuel_cost_rp ?? 0)"></span>
                                     </div>
-                                    <div class="flex justify-between">
+                                    <div class="flex justify-between gap-3">
                                         <span>Logistik (<span x-text="formatRupiah(plan.daily_provisions_cost_rp ?? plan.economics.daily_provisions_cost_rp ?? 150000)"></span>/hari &times; <span x-text="plan.trip_days ?? 1"></span> hari):</span>
-                                        <span class="text-amber-300" x-text="formatRupiah(plan.provisions_cost_rp ?? 0)"></span>
+                                        <span class="text-amber-300 whitespace-nowrap shrink-0" x-text="formatRupiah(plan.provisions_cost_rp ?? 0)"></span>
                                     </div>
-                                    <div class="flex justify-between border-t border-[#244456]/60 pt-1 font-bold text-rose-300">
+                                    <div class="flex justify-between gap-3 border-t border-[#244456]/60 pt-1 font-bold text-rose-300">
                                         <span>Total Biaya Operasional:</span>
-                                        <span x-text="formatRupiah(plan.total_operational_cost_rp ?? plan.economics.total_operational_cost_rp ?? plan.fuel.total_fuel_cost_rp)"></span>
+                                        <span class="whitespace-nowrap shrink-0" x-text="formatRupiah(plan.total_operational_cost_rp ?? plan.economics.total_operational_cost_rp ?? plan.fuel.total_fuel_cost_rp)"></span>
                                     </div>
                                 </div>
                                 <div class="space-y-1 text-slate-300">
                                     <div class="text-[10px] font-sans font-semibold text-slate-400 uppercase">Rumus Skenario Tangkapan &amp; Margin</div>
-                                    <div class="flex justify-between">
+                                    <div class="flex justify-between gap-3">
                                         <span>Basis GT &times; HSI &times; Musim:</span>
-                                        <span class="text-white"><span x-text="plan.catch_projection.base_capacity_kg"></span> kg &times; <span x-text="Number(plan.catch_projection.hsi_score).toFixed(2)"></span> &times; <span x-text="plan.catch_projection.seasonal_factor"></span></span>
+                                        <span class="text-white whitespace-nowrap shrink-0"><span x-text="plan.catch_projection.base_capacity_kg"></span> kg &times; <span x-text="formatDecimal(plan.catch_projection.hsi_score, 2)"></span> &times; <span x-text="formatDecimal(plan.catch_projection.seasonal_factor, 2)"></span></span>
                                     </div>
-                                    <div class="flex justify-between">
+                                    <div class="flex justify-between gap-3">
                                         <span>Pengali Durasi &times; Kesiapan:</span>
-                                        <span class="text-cyan-300 font-bold"><span x-text="(plan.catch_projection.duration_factor ?? 1) + 'x'"></span> &times; <span x-text="(plan.readiness_factor ?? 1) + 'x'"></span></span>
+                                        <span class="text-cyan-300 font-bold whitespace-nowrap shrink-0"><span x-text="(plan.catch_projection.duration_factor ?? 1) + 'x'"></span> &times; <span x-text="(plan.readiness_factor ?? 1) + 'x'"></span></span>
                                     </div>
-                                    <div class="flex justify-between">
+                                    <div class="flex justify-between gap-3">
                                         <span>Proyeksi (<span x-text="plan.catch_projection.projected_kg"></span> / maks <span x-text="plan.max_hold_capacity_kg ?? '-'"></span> kg):</span>
-                                        <span class="text-emerald-400" x-text="formatRupiah(plan.catch_projection.gross_revenue_rp)"></span>
+                                        <span class="text-emerald-400 whitespace-nowrap shrink-0" x-text="formatRupiah(plan.catch_projection.gross_revenue_rp)"></span>
                                     </div>
-                                    <div class="flex justify-between border-t border-[#244456]/60 pt-1 font-bold" :class="plan.economics.net_profit_rp >= 0 ? 'text-cyan-400' : 'text-rose-400'">
+                                    <div class="flex justify-between gap-3 border-t border-[#244456]/60 pt-1 font-bold" :class="plan.economics.net_profit_rp >= 0 ? 'text-cyan-400' : 'text-rose-400'">
                                         <span>Margin skenario (Kotor &minus; Ops):</span>
-                                        <span x-text="formatRupiah(plan.economics.net_profit_rp)"></span>
+                                        <span class="whitespace-nowrap shrink-0" x-text="formatRupiah(plan.economics.net_profit_rp)"></span>
                                     </div>
                                 </div>
                             </div>
@@ -725,7 +791,7 @@
                         Belum ada riwayat rencana melaut tersimpan. Gunakan kalkulator di atas untuk membuat rencana pertama Anda.
                     </div>
                 @else
-                    <div class="overflow-x-auto">
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-[#071B2B] text-slate-400 uppercase font-mono text-floor border-b border-[#244456]">
                                 <tr>
@@ -745,17 +811,17 @@
                                 @foreach ($myTrips as $trip)
                                     <tr class="hover:bg-[#0D2B3E] transition">
                                         <td class="px-4 py-3 font-mono font-bold text-cyan-400">{{ $trip->reference_no }}</td>
-                                        <td class="px-4 py-3 font-mono">{{ $trip->departure_date->format('d M Y') }}</td>
+                                        <td class="px-4 py-3 font-mono">{{ \App\Support\SeacastFormat::date($trip->departure_date) }}</td>
                                         <td class="px-4 py-3">
                                             <div class="font-semibold text-white">{{ $trip->vessel_name }}</div>
                                             <div class="text-[10px] text-slate-400 font-mono">{{ $trip->gt_class }}</div>
                                         </td>
                                         <td class="px-4 py-3">{{ $trip->port_name }}</td>
-                                        <td class="px-4 py-3 font-mono">{{ $trip->distance_nm }} NM</td>
-                                        <td class="px-4 py-3 font-mono text-amber-300">{{ $trip->total_fuel_liters }} L</td>
-                                        <td class="px-4 py-3 font-mono">{{ $trip->projected_catch_kg }} kg ({{ $trip->target_commodity }})</td>
+                                        <td class="px-4 py-3 font-mono">{{ \App\Support\SeacastFormat::decimal($trip->distance_nm, 1) }} NM</td>
+                                        <td class="px-4 py-3 font-mono text-amber-300">{{ \App\Support\SeacastFormat::decimal($trip->total_fuel_liters, 1) }} L</td>
+                                        <td class="px-4 py-3 font-mono">{{ \App\Support\SeacastFormat::integer($trip->projected_catch_kg) }} kg ({{ $trip->target_commodity }})</td>
                                         <td class="px-4 py-3 font-mono font-semibold {{ $trip->net_profit_rp >= 0 ? 'text-emerald-400' : 'text-rose-400' }}">
-                                            Rp {{ number_format($trip->net_profit_rp, 0, ',', '.') }}
+                                            Rp {{ \App\Support\SeacastFormat::integer($trip->net_profit_rp) }}
                                         </td>
                                         <td class="px-4 py-3">
                                             @if (in_array($trip->permen_kp_status, ['COMPLIANT', 'COMPLIANT_WITHIN_LEGAL_BOUNDS'], true))
@@ -767,7 +833,7 @@
                                             @endif
                                         </td>
                                         <td class="px-4 py-3 text-right">
-                                            <a href="{{ route('dashboard.trip-planner.pdf', $trip->reference_no) }}" target="_blank"
+                                                    <a href="{{ route('dashboard.trip-planner.pdf', $trip->reference_no) }}" @click.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" @keydown.enter.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" :aria-disabled="!!downloadLoading" :class="downloadLoading ? 'opacity-60 pointer-events-none' : ''"
                                                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-500/15 hover:bg-cyan-500/30 text-cyan-300 text-floor font-semibold border border-cyan-500/30 transition">
                                                 <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
@@ -779,6 +845,56 @@
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="md:hidden space-y-3">
+                        @foreach ($myTrips as $trip)
+                            @php
+                                $waveBadgeClass = match($trip->wave_status) {
+                                    'AMAN', 'SAFE' => 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40',
+                                    'WASPADA', 'CAUTION' => 'bg-amber-500/20 text-amber-200 border-amber-500/40',
+                                    'BAHAYA', 'DANGER' => 'bg-rose-500/20 text-rose-200 border-rose-500/40',
+                                    default => 'bg-slate-700/50 text-slate-200 border-slate-600',
+                                };
+                                $waveBadgeText = match($trip->wave_status) {
+                                    'AMAN', 'SAFE' => 'Gelombang aman',
+                                    'WASPADA', 'CAUTION' => 'Gelombang waspada',
+                                    'DANGER' => 'Gelombang bahaya',
+                                    default => $trip->wave_status ?: 'Status gelombang tidak tersedia',
+                                };
+                                $complianceClass = in_array($trip->permen_kp_status, ['COMPLIANT', 'COMPLIANT_WITHIN_LEGAL_BOUNDS'], true)
+                                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40'
+                                    : ($trip->permen_kp_status === 'WARNING_OUT_OF_LEGAL_RANGE' ? 'bg-amber-500/20 text-amber-200 border-amber-500/40' : 'bg-rose-500/20 text-rose-200 border-rose-500/40');
+                            @endphp
+                            <article class="rounded-xl border border-[#244456] bg-[#071B2B] p-3.5 space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-mono text-cyan-300">{{ \App\Support\SeacastFormat::date($trip->departure_date) }}</p>
+                                        <h3 class="mt-1 text-sm font-bold text-white truncate">{{ $trip->port_name }}</h3>
+                                        <p class="text-xs text-slate-300">{{ $trip->vessel_name }} · {{ $trip->gt_class }}</p>
+                                    </div>
+                                    <span class="shrink-0 text-[11px] font-mono text-slate-300">{{ $trip->reference_no }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 text-xs">
+                                    <span class="text-slate-300">Komoditas</span>
+                                    <span class="font-semibold text-white">{{ $trip->target_commodity ?: 'Belum ditentukan' }}</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span class="px-2 py-1 rounded-full border text-[11px] font-semibold {{ $waveBadgeClass }}">{{ $waveBadgeText }}</span>
+                                    <span class="px-2 py-1 rounded-full border text-[11px] font-semibold {{ $complianceClass }}">
+                                        {{ in_array($trip->permen_kp_status, ['COMPLIANT', 'COMPLIANT_WITHIN_LEGAL_BOUNDS'], true) ? 'Sesuai pemeriksaan awal' : 'Perlu tinjauan kepatuhan' }}
+                                    </span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="rounded-lg bg-slate-900/70 p-2"><span class="block text-slate-400">Jarak</span><strong class="text-slate-100">{{ \App\Support\SeacastFormat::decimal($trip->distance_nm, 1) }} NM</strong></div>
+                                    <div class="rounded-lg bg-slate-900/70 p-2"><span class="block text-slate-400">Estimasi BBM</span><strong class="text-amber-200">{{ \App\Support\SeacastFormat::decimal($trip->total_fuel_liters, 1) }} L</strong></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 border-t border-[#244456] pt-2">
+                                    <a href="{{ route('dashboard.trip-planner.pdf', $trip->reference_no) }}" @click.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" @keydown.enter.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" :aria-disabled="!!downloadLoading" :class="downloadLoading ? 'opacity-60 pointer-events-none' : ''" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2 text-xs font-semibold text-cyan-200">Unduh PDF</a>
+                                    <a href="{{ route('dashboard.trip-planner.recommendations.gpx', ['port_code' => $trip->port_code ?: 'PPN_PRIGI', 'gt_class' => $trip->gt_class, 'target_commodity' => $trip->target_commodity, 'departure_date' => $trip->departure_date, 'trip_days' => 1]) }}" @click.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'gpx')" @keydown.enter.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'gpx')" :aria-disabled="!!downloadLoading" :class="downloadLoading ? 'opacity-60 pointer-events-none' : ''" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2 text-xs font-semibold text-emerald-200">Unduh GPX Top-5</a>
+                                </div>
+                            </article>
+                        @endforeach
                     </div>
                 @endif
             </div>
@@ -809,7 +925,7 @@
                         Belum ada rekaman keberangkatan di pelabuhan pangkalan ini.
                     </div>
                 @else
-                    <div class="overflow-x-auto">
+                    <div class="hidden md:block overflow-x-auto">
                         <table class="w-full text-left text-xs">
                             <thead class="bg-[#071B2B] text-slate-400 uppercase font-mono text-floor border-b border-[#244456]">
                                 <tr>
@@ -829,7 +945,7 @@
                                 @foreach ($adminLogbook as $log)
                                     <tr class="hover:bg-[#0D2B3E] transition">
                                         <td class="px-4 py-3 font-mono font-bold text-cyan-400">{{ $log->reference_no }}</td>
-                                        <td class="px-4 py-3 font-mono">{{ $log->departure_date->format('d M Y') }}</td>
+                                        <td class="px-4 py-3 font-mono">{{ \App\Support\SeacastFormat::date($log->departure_date) }}</td>
                                         <td class="px-4 py-3 font-semibold text-white">{{ $log->port_name }}</td>
                                         <td class="px-4 py-3">
                                             <div class="font-bold text-white">{{ $log->vessel_name }}</div>
@@ -840,7 +956,7 @@
                                             <div class="text-[10px] text-slate-400 font-mono">{{ $log->gear_code }}</div>
                                         </td>
                                         <td class="px-4 py-3 font-mono text-[11px] text-slate-300">{{ $log->target_dms }}</td>
-                                        <td class="px-4 py-3 font-mono">{{ $log->distance_nm }} NM</td>
+                                        <td class="px-4 py-3 font-mono">{{ \App\Support\SeacastFormat::decimal($log->distance_nm, 1) }} NM</td>
                                         <td class="px-4 py-3">
                                             @if (in_array($log->permen_kp_status, ['COMPLIANT', 'COMPLIANT_WITHIN_LEGAL_BOUNDS'], true))
                                                 <span class="px-2 py-0.5 rounded-full text-floor font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">TANPA KONFLIK AWAL</span>
@@ -867,15 +983,71 @@
                                             </span>
                                         </td>
                                         <td class="px-4 py-3 text-right">
-                                            <a href="{{ route('dashboard.trip-planner.pdf', $log->reference_no) }}" target="_blank"
+                                            @if (auth()->user()->isAdmin() || ($log->user_id !== null && (string) $log->user_id === (string) auth()->id()))
+                                            <a href="{{ route('dashboard.trip-planner.pdf', $log->reference_no) }}" @click.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" @keydown.enter.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" :aria-disabled="!!downloadLoading" :class="downloadLoading ? 'opacity-60 pointer-events-none' : ''"
                                                class="inline-flex items-center gap-1 px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 text-floor font-semibold border border-slate-700">
                                                 Cetak Dokumen
                                             </a>
+                                            @else
+                                                <span class="text-slate-400">Akses PDF terbatas</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
                             </tbody>
                         </table>
+                    </div>
+
+                    <div class="md:hidden space-y-3">
+                        @foreach ($adminLogbook as $log)
+                            @php
+                                $waveBadgeClass = match($log->wave_status) {
+                                    'AMAN', 'SAFE' => 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40',
+                                    'WASPADA', 'CAUTION' => 'bg-amber-500/20 text-amber-200 border-amber-500/40',
+                                    'BAHAYA', 'DANGER' => 'bg-rose-500/20 text-rose-200 border-rose-500/40',
+                                    default => 'bg-slate-700/50 text-slate-200 border-slate-600',
+                                };
+                                $waveBadgeText = match($log->wave_status) {
+                                    'AMAN', 'SAFE' => 'Gelombang aman',
+                                    'WASPADA', 'CAUTION' => 'Gelombang waspada',
+                                    'DANGER' => 'Gelombang bahaya',
+                                    default => $log->wave_status ?: 'Status gelombang tidak tersedia',
+                                };
+                                $complianceClass = in_array($log->permen_kp_status, ['COMPLIANT', 'COMPLIANT_WITHIN_LEGAL_BOUNDS'], true)
+                                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-500/40'
+                                    : 'bg-rose-500/20 text-rose-200 border-rose-500/40';
+                            @endphp
+                            <article class="rounded-xl border border-[#244456] bg-[#071B2B] p-3.5 space-y-3">
+                                <div class="flex items-start justify-between gap-3">
+                                    <div class="min-w-0">
+                                        <p class="text-xs font-mono text-cyan-300">{{ \App\Support\SeacastFormat::date($log->departure_date) }}</p>
+                                        <h3 class="mt-1 text-sm font-bold text-white truncate">{{ $log->port_name }}</h3>
+                                        <p class="text-xs text-slate-300">{{ $log->vessel_name }} · {{ $log->gt_class }}</p>
+                                    </div>
+                                    <span class="shrink-0 text-[11px] font-mono text-slate-300">{{ $log->reference_no }}</span>
+                                </div>
+                                <div class="flex items-center justify-between gap-2 text-xs">
+                                    <span class="text-slate-300">Komoditas</span>
+                                    <span class="font-semibold text-white">{{ $log->target_commodity ?: 'Tidak dicatat' }}</span>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span class="px-2 py-1 rounded-full border text-[11px] font-semibold {{ $waveBadgeClass }}">{{ $waveBadgeText }}</span>
+                                    <span class="px-2 py-1 rounded-full border text-[11px] font-semibold {{ $complianceClass }}">{{ in_array($log->permen_kp_status, ['COMPLIANT', 'COMPLIANT_WITHIN_LEGAL_BOUNDS'], true) ? 'Sesuai pemeriksaan awal' : 'Perlu tinjauan kepatuhan' }}</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-xs">
+                                    <div class="rounded-lg bg-slate-900/70 p-2"><span class="block text-slate-400">Jarak</span><strong class="text-slate-100">{{ \App\Support\SeacastFormat::decimal($log->distance_nm, 1) }} NM</strong></div>
+                                    <div class="rounded-lg bg-slate-900/70 p-2"><span class="block text-slate-400">Tonase / alat</span><strong class="text-slate-100">{{ $log->gt_class }} · {{ $log->gear_code }}</strong></div>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 border-t border-[#244456] pt-2">
+                                    @if (auth()->user()->isAdmin() || ($log->user_id !== null && (string) $log->user_id === (string) auth()->id()))
+                                    <a href="{{ route('dashboard.trip-planner.pdf', $log->reference_no) }}" @click.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" @keydown.enter.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'pdf')" :aria-disabled="!!downloadLoading" :class="downloadLoading ? 'opacity-60 pointer-events-none' : ''" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-cyan-500/40 bg-cyan-500/15 px-2 text-xs font-semibold text-cyan-200">Unduh PDF</a>
+                                    @else
+                                        <span class="text-xs text-slate-400">Akses PDF terbatas</span>
+                                    @endif
+                                    <a href="{{ route('dashboard.trip-planner.recommendations.gpx', ['port_code' => $log->port_code ?: 'PPN_PRIGI', 'gt_class' => $log->gt_class, 'target_commodity' => $log->target_commodity, 'departure_date' => $log->departure_date, 'trip_days' => 1]) }}" @click.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'gpx')" @keydown.enter.prevent="if (!downloadLoading) downloadFile($event.currentTarget.href, 'gpx')" :aria-disabled="!!downloadLoading" :class="downloadLoading ? 'opacity-60 pointer-events-none' : ''" class="inline-flex min-h-11 items-center justify-center rounded-lg border border-emerald-500/40 bg-emerald-500/10 px-2 text-xs font-semibold text-emerald-200">Unduh GPX Top-5</a>
+                                </div>
+                            </article>
+                        @endforeach
                     </div>
                 @endif
             </div>
@@ -883,138 +1055,5 @@
         @endif
 
     </div>
-
-    <!-- Alpine.js Trip Planner Logic -->
-    <script>
-        function tripPlanner(config) {
-            return {
-                activeTab: 'planner',
-                plannerStep: 1,
-                form: { trip_days: 1, vessel_readiness: 'OPTIMAL', ...config.initialTarget },
-                plan: { ...config.initialPlan },
-                calcUrl: config.calcUrl,
-                recommendUrl: config.recommendUrl,
-                gpxBaseUrl: config.gpxBaseUrl,
-                csrf: config.csrf,
-                isLoading: false,
-                errorMessage: '',
-                requestSequence: 0,
-                recommendations: [],
-                recDate: null,
-                recLoading: false,
-                recLoaded: false,
-
-                async goToPreview() {
-                    await this.recalculate();
-                    if (!this.errorMessage) {
-                        this.plannerStep = 2;
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }
-                },
-
-                async fetchRecommendations() {
-                    this.recLoading = true;
-                    try {
-                        const response = await fetch(this.recommendUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': this.csrf,
-                                'Accept': 'application/json'
-                            },
-                            body: JSON.stringify({
-                                port_code: this.form.port_code,
-                                gt_class: this.form.gt_class,
-                                target_commodity: this.form.target_commodity,
-                                departure_date: this.form.departure_date,
-                                trip_days: this.form.trip_days,
-                                vessel_readiness: this.form.vessel_readiness,
-                                fuel_type: this.form.fuel_type,
-                            })
-                        });
-                        if (response.ok) {
-                            const data = await response.json();
-                            this.recommendations = data.recommendations || [];
-                            this.recDate = data.prediction_date || null;
-                            this.recLoaded = true;
-                        }
-                    } catch (err) {
-                        console.error('Gagal mengambil rekomendasi Top-5:', err);
-                    } finally {
-                        this.recLoading = false;
-                    }
-                },
-
-                applyRecommendation(rec) {
-                    this.form.target_lat = rec.lat;
-                    this.form.target_lon = rec.lon;
-                    this.form.cell_id = rec.cell_id;
-                    this.form.hsi_score = rec.hsi_score;
-                    this.recalculate();
-                },
-
-                gpxExportUrl() {
-                    const params = new URLSearchParams({
-                        port_code: this.form.port_code || 'PPN_PRIGI',
-                        gt_class: this.form.gt_class || '< 10 GT',
-                        target_commodity: this.form.target_commodity || 'Cakalang',
-                        departure_date: this.form.departure_date || '',
-                        trip_days: String(this.form.trip_days || 1),
-                        vessel_readiness: this.form.vessel_readiness || 'OPTIMAL',
-                        fuel_type: this.form.fuel_type || 'SUBSIDIZED',
-                    });
-                    return this.gpxBaseUrl + '?' + params.toString();
-                },
-
-                targetChanged() {
-                    this.form.cell_id = null;
-                    this.form.hsi_score = null;
-                    this.recalculate();
-                },
-
-                async recalculate() {
-                    const sequence = ++this.requestSequence;
-                    this.isLoading = true;
-                    this.errorMessage = '';
-                    try {
-                        const response = await fetch(this.calcUrl, {
-                            method: 'POST',
-                            headers: {
-                                'Content-Type': 'application/json',
-                                'X-CSRF-TOKEN': this.csrf,
-                                'Accept': 'application/json'
-                            },
-                            body: JSON.stringify(this.form)
-                        });
-
-                        const data = await response.json();
-                        if (sequence !== this.requestSequence) return;
-                        if (!response.ok) {
-                            this.errorMessage = Object.values(data.errors ?? {}).flat().join(' ') || 'Perhitungan gagal. Periksa parameter lalu coba lagi.';
-                            return;
-                        }
-                        this.plan = data;
-                    } catch (err) {
-                        console.error('Kalkulasi gagal:', err);
-                        if (sequence === this.requestSequence) this.errorMessage = 'Layanan perhitungan belum tersedia. Coba lagi sebelum menyimpan.';
-                    } finally {
-                        if (sequence === this.requestSequence) this.isLoading = false;
-                    }
-                },
-
-                formatForecastTime(value) {
-                    if (!value) return '-';
-                    const date = new Date(value);
-                    return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString('id-ID', {
-                        timeZone: 'Asia/Jakarta', day: '2-digit', month: 'short', year: 'numeric',
-                        hour: '2-digit', minute: '2-digit', hour12: false
-                    });
-                },
-
-                formatRupiah(num) {
-                    return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
-                }
-            };
-        }
-    </script>
+    <!-- Alpine.js Trip Planner Logic loaded via resources/js/modules/trip-planner.js -->
 </x-layouts.dashboard>

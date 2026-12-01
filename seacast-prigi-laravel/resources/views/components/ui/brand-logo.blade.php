@@ -53,10 +53,25 @@
     if ($maxWidth) {
         $logoClass .= ' ' . $maxWidth;
     }
+
+    $titleColorClass = match ($theme) {
+        'light' => 'text-slate-900',
+        'dark' => 'text-white',
+        default => 'text-slate-900 dark:text-white',
+    };
+
+    $subtitleColorClass = match ($theme) {
+        'light' => 'text-slate-600',
+        'dark' => 'text-slate-300',
+        default => 'text-slate-500 dark:text-slate-400',
+    };
+
+    $primaryAlt = $withText ? '' : 'SEACAST';
+    $pixelInt = (int) rtrim($pixelHeight, 'px');
 @endphp
 
 @if($withLink)
-    <a href="{{ $linkUrl }}" {{ $attributes->merge(['class' => 'inline-flex items-center gap-3 sm:gap-3.5 group focus:outline-none transition-transform hover:opacity-95']) }}>
+    <a href="{{ $linkUrl }}" {{ $attributes->merge(['class' => 'inline-flex items-center gap-3 sm:gap-3.5 group focus:outline-none transition-transform hover:opacity-95 min-h-11']) }}>
 @else
     <div {{ $attributes->merge(['class' => 'inline-flex items-center gap-3 sm:gap-3.5 select-none']) }}>
 @endif
@@ -67,31 +82,43 @@
     @if($variant === 'symbol' || $variant === 'mark')
         <div class="relative shrink-0 {{ $symClass }} flex items-center justify-center">
             @if($theme === 'light')
-                <img 
-                    src="{{ asset('assets/branding/seacast-symbol-light.png') }}" 
-                    alt="SEACAST" 
-                    class="h-full w-auto object-contain filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200" 
-                    loading="eager" 
+                <img
+                    src="{{ asset('assets/branding/seacast-symbol-light.png') }}"
+                    alt="{{ $primaryAlt }}"
+                    @if($withText) aria-hidden="true" @endif
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
+                    class="h-full w-auto object-contain filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200"
+                    loading="eager"
                 />
             @elseif($theme === 'dark')
-                <img 
-                    src="{{ asset('assets/branding/seacast-symbol-dark.png') }}" 
-                    alt="SEACAST" 
-                    class="h-full w-auto object-contain filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200" 
-                    loading="eager" 
+                <img
+                    src="{{ asset('assets/branding/seacast-symbol-dark.png') }}"
+                    alt="{{ $primaryAlt }}"
+                    @if($withText) aria-hidden="true" @endif
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
+                    class="h-full w-auto object-contain filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200"
+                    loading="eager"
                 />
             @else
-                <img 
-                    src="{{ asset('assets/branding/seacast-symbol-light.png') }}" 
-                    alt="SEACAST" 
-                    class="h-full w-auto object-contain dark:hidden filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200" 
-                    loading="eager" 
+                <img
+                    src="{{ asset('assets/branding/seacast-symbol-light.png') }}"
+                    alt="{{ $primaryAlt }}"
+                    @if($withText) aria-hidden="true" @endif
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
+                    class="h-full w-auto object-contain dark:hidden filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200"
+                    loading="eager"
                 />
-                <img 
-                    src="{{ asset('assets/branding/seacast-symbol-dark.png') }}" 
-                    alt="SEACAST" 
-                    class="h-full w-auto object-contain hidden dark:block filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200" 
-                    loading="eager" 
+                <img
+                    src="{{ asset('assets/branding/seacast-symbol-dark.png') }}"
+                    alt=""
+                    aria-hidden="true"
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
+                    class="h-full w-auto object-contain hidden dark:block filter drop-shadow-sm group-hover:scale-105 transition-transform duration-200"
+                    loading="eager"
                 />
             @endif
         </div>
@@ -104,32 +131,44 @@
         {{-- Authentic uncut logo image --}}
         <div class="relative shrink-0 flex items-center">
             @if($theme === 'light')
-                <img 
-                    src="{{ asset('assets/branding/seacast-logo-light.png') }}" 
-                    alt="SEACAST" 
+                <img
+                    src="{{ asset('assets/branding/seacast-logo-light.png') }}"
+                    alt="{{ $primaryAlt }}"
+                    @if($withText) aria-hidden="true" @endif
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
                     class="{{ $logoClass }} w-auto object-contain filter drop-shadow-sm group-hover:opacity-95 transition-opacity"
                     style="height: {{ $pixelHeight }}; width: auto; max-height: 100%;"
                     loading="eager"
                 />
             @elseif($theme === 'dark')
-                <img 
-                    src="{{ asset('assets/branding/seacast-logo-dark.png') }}" 
-                    alt="SEACAST" 
+                <img
+                    src="{{ asset('assets/branding/seacast-logo-dark.png') }}"
+                    alt="{{ $primaryAlt }}"
+                    @if($withText) aria-hidden="true" @endif
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
                     class="{{ $logoClass }} w-auto object-contain filter drop-shadow-md group-hover:opacity-95 transition-opacity"
                     style="height: {{ $pixelHeight }}; width: auto; max-height: 100%;"
                     loading="eager"
                 />
             @else
-                <img 
-                    src="{{ asset('assets/branding/seacast-logo-light.png') }}" 
-                    alt="SEACAST" 
+                <img
+                    src="{{ asset('assets/branding/seacast-logo-light.png') }}"
+                    alt="{{ $primaryAlt }}"
+                    @if($withText) aria-hidden="true" @endif
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
                     class="{{ $logoClass }} w-auto object-contain dark:hidden filter drop-shadow-sm group-hover:opacity-95 transition-opacity"
                     style="height: {{ $pixelHeight }}; width: auto; max-height: 100%;"
                     loading="eager"
                 />
-                <img 
-                    src="{{ asset('assets/branding/seacast-logo-dark.png') }}" 
-                    alt="SEACAST" 
+                <img
+                    src="{{ asset('assets/branding/seacast-logo-dark.png') }}"
+                    alt=""
+                    aria-hidden="true"
+                    width="{{ $pixelInt }}"
+                    height="{{ $pixelInt }}"
                     class="{{ $logoClass }} w-auto object-contain hidden dark:block filter drop-shadow-md group-hover:opacity-95 transition-opacity"
                     style="height: {{ $pixelHeight }}; width: auto; max-height: 100%;"
                     loading="eager"
@@ -140,13 +179,13 @@
         {{-- Official brand identity text block beside logo --}}
         @if($withText)
             <div class="flex flex-col justify-center leading-none">
-                <span class="font-black tracking-tight text-lg sm:text-xl lg:text-2xl text-slate-900 dark:text-white uppercase font-sans">
+                <span class="font-black tracking-tight text-lg sm:text-xl lg:text-2xl {{ $titleColorClass }} uppercase font-sans">
                     SEACAST
                 </span>
-                <span class="hidden sm:inline-block text-[11px] lg:text-xs font-medium text-slate-500 dark:text-slate-400 tracking-tight mt-1 max-w-[280px] lg:max-w-none line-clamp-1">
+                <span class="hidden sm:inline-block text-[11px] lg:text-xs font-medium {{ $subtitleColorClass }} tracking-tight mt-1 max-w-[280px] lg:max-w-none line-clamp-1">
                     {{ $subtext ?? 'Scientific Ocean Intelligence & Fisheries Decision Support' }}
                 </span>
-                <span class="sm:hidden text-[10px] font-medium text-slate-500 dark:text-slate-400 tracking-tight mt-0.5">
+                <span class="sm:hidden text-[10px] font-medium {{ $subtitleColorClass }} tracking-tight mt-0.5">
                     Ocean Intelligence & Fisheries Support
                 </span>
             </div>

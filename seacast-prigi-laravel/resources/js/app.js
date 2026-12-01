@@ -1,8 +1,12 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
+import { dpiRadarApp } from './modules/dpi-radar';
+import { tripPlanner } from './modules/trip-planner';
 
-// Make Leaflet globally available
+// Make Leaflet and extracted Alpine factories globally available
 window.L = L;
+window.dpiRadarApp = dpiRadarApp;
+window.tripPlanner = tripPlanner;
 
 // Fix Leaflet marker icon URLs when bundled by Vite
 delete L.Icon.Default.prototype._getIconUrl;
@@ -12,8 +16,13 @@ L.Icon.Default.mergeOptions({
     shadowUrl: '/vendor/leaflet/images/marker-shadow.png',
 });
 
-// Reusable Alpine.js Leaflet Map Component
-document.addEventListener('alpine:init', () => {
+// Reusable Alpine.js Components
+const registerSeacastAlpineComponents = () => {
+    if (!window.Alpine) return;
+
+    window.Alpine.data('dpiRadarApp', dpiRadarApp);
+    window.Alpine.data('tripPlanner', tripPlanner);
+
     window.Alpine.data('seacastMap', (config = {}) => ({
         map: null,
         loaded: false,
@@ -48,14 +57,17 @@ document.addEventListener('alpine:init', () => {
                 const container = this.$refs.mapContainer;
                 if (!container) return;
 
-                // 1. Initialize Map with smooth canvas rendering
+                // 1. Initialize Map with smooth canvas rendering and compact attribution
                 this.map = L.map(container, {
                     center: this.centerCoords,
                     zoom: this.zoom,
-                    attributionControl: false,
+                    attributionControl: true,
                     zoomControl: false,
                     preferCanvas: true,
                 });
+                if (this.map.attributionControl) {
+                    this.map.attributionControl.setPrefix(false);
+                }
 
                 // 2. High-contrast Multi-basemaps (Zero Watermark / No API key)
                 this.basemapLayers = {
@@ -121,6 +133,33 @@ document.addEventListener('alpine:init', () => {
                         </div>
                     `);
 
+                const cilacapIcon = L.divIcon({
+                    className: 'custom-homeport-beacon',
+                    html: `
+                        <div class="relative flex items-center justify-center w-6 h-6">
+                            <span class="relative inline-flex w-3 h-3 rounded-full bg-emerald-400 border-2 border-white shadow-[0_0_10px_rgba(52,211,153,0.9)]"></span>
+                        </div>
+                    `,
+                    iconSize: [24, 24],
+                    iconAnchor: [12, 12],
+                });
+
+                L.marker([-7.7472, 109.0069], { icon: cilacapIcon })
+                    .addTo(this.map)
+                    .bindPopup(`
+                        <div style="font-family: ui-sans-serif, system-ui; min-width: 180px; padding: 4px;">
+                            <div style="font-weight: 700; color: #34d399; text-transform: uppercase; font-size: 11px; margin-bottom: 4px;">
+                                PPS Cilacap Corridor
+                            </div>
+                            <div style="font-size: 11px; color: #cbd5e1; font-family: monospace;">
+                                Lat: -7.7472°S | Lon: 109.0069°E
+                            </div>
+                            <div style="font-size: 10px; color: #94a3b8; margin-top: 4px;">
+                                Pangkalan Samudera Jawa Tengah WPPNRI 573
+                            </div>
+                        </div>
+                    `);
+
                 // 5. Traditional & Commercial Range Rings from PPN Prigi
                 // 12 NM = 22,224 meters (Zona Inshore Perahu Kecil <10 GT)
                 L.circle([-8.2833, 111.7275], {
@@ -179,4 +218,10 @@ document.addEventListener('alpine:init', () => {
             }
         }
     }));
-});
+};
+
+if (window.Alpine) {
+    registerSeacastAlpineComponents();
+} else {
+    document.addEventListener('alpine:init', registerSeacastAlpineComponents);
+}

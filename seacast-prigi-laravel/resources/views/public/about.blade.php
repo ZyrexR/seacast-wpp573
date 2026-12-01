@@ -17,7 +17,7 @@
         <!-- 3 Core Application Metrics -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
             <div class="p-5 rounded-2xl bg-white dark:bg-[#071B2B] border border-slate-200 dark:border-[#244456] shadow-sm">
-                <span class="text-2xl sm:text-3xl font-black font-mono text-cyan-600 dark:text-cyan-400">8.129 Sel</span>
+                <span class="text-2xl sm:text-3xl font-black font-mono text-cyan-600 dark:text-cyan-400">{{ \App\Support\SeacastFormat::integer(8129) }} Sel</span>
                 <h3 class="text-sm font-bold text-slate-900 dark:text-white mt-1">Grid Spasial Kanonikal</h3>
                 <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Resolusi presisi 0,10° (&plusmn;11 km) mencakup seluruh koridor Samudera Hindia Selatan Jawa (WPPNRI 573).</p>
             </div>
@@ -171,7 +171,7 @@
                     <span class="text-xs font-mono font-bold text-cyan-500">TAHAP 03</span>
                     <h4 class="text-sm font-bold text-slate-900 dark:text-white mt-1">PostGIS Grid Integration</h4>
                     <p class="text-xs text-slate-600 dark:text-slate-400 mt-2 leading-relaxed">
-                        Nilai prediksi diasosiasikan secara relasional ke 8.129 poligon sel kanonikal WPPNRI 573 berproyeksi WGS 84 (EPSG:4326) pada basis data PostgreSQL 17.
+                        Nilai prediksi diasosiasikan secara relasional ke {{ \App\Support\SeacastFormat::integer(8129) }} poligon sel kanonikal WPPNRI 573 berproyeksi WGS 84 (EPSG:4326) pada basis data PostgreSQL 17.
                     </p>
                 </div>
 

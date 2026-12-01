@@ -19,9 +19,9 @@ $variantClasses = [
 ];
 
 $sizeClasses = [
-    'sm' => 'text-xs px-3 py-1.5 gap-1.5',
-    'md' => 'text-xs px-4 py-2 gap-2',
-    'lg' => 'text-sm px-5 py-2.5 gap-2.5',
+    'sm' => 'text-xs px-3.5 py-2 min-h-10 sm:min-h-8 gap-1.5',
+    'md' => 'text-xs sm:text-sm px-4 py-2.5 min-h-11 sm:min-h-10 gap-2',
+    'lg' => 'text-sm px-5 py-3 min-h-12 gap-2.5',
 ];
 
 $classes = "{$baseClasses} " . ($variantClasses[$variant] ?? $variantClasses['primary']) . " " . ($sizeClasses[$size] ?? $sizeClasses['md']);

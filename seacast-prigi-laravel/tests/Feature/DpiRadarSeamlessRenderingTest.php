@@ -45,8 +45,12 @@ class DpiRadarSeamlessRenderingTest extends TestCase
 
         $response->assertStatus(200);
         $response->assertSee('Tongkol Krai');
-        $response->assertSee('stroke: false');
         $response->assertSee('Rencanakan Melaut');
+
+        $radarModule = file_get_contents(resource_path('js/modules/dpi-radar.js'));
+        $this->assertNotFalse($radarModule);
+        $this->assertStringContainsString('stroke: false', $radarModule);
+        $this->assertStringContainsString('Rencanakan Melaut', $radarModule);
     }
 }
 

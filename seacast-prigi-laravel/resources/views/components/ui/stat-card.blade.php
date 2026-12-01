@@ -3,7 +3,7 @@
     'value',
     'subtitle' => null,
     'delta' => null,
-    'deltaType' => 'neutral', // positive, negative, neutral
+    'deltaType' => 'neutral', // positive, negative, neutral, info, warning
     'icon' => null,
     'accent' => 'cyan', // cyan, emerald, amber, rose
 ])
@@ -43,7 +43,7 @@ $accentIcon = [
     <div class="absolute -right-6 -top-6 w-20 h-20 rounded-full {{ $accentGlow }} blur-xl pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity"></div>
 
     <div class="flex items-center justify-between mb-3 relative">
-        <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">{{ $title }}</span>
+        <span class="text-xs font-semibold text-slate-600 dark:text-slate-300 uppercase tracking-wider">{{ $title }}</span>
         @if($icon)
             <div class="w-9 h-9 rounded-xl flex items-center justify-center {{ $accentIcon }}">
                 {!! $icon !!}
@@ -51,17 +51,23 @@ $accentIcon = [
         @endif
     </div>
 
-    <div class="flex items-baseline gap-2 mb-1 relative">
-        <span class="text-2xl font-black text-slate-900 dark:text-white tracking-tight font-mono">{{ $value }}</span>
+    <div class="flex flex-wrap items-baseline gap-2 mb-1 relative">
+        <span class="text-2xl font-black text-slate-900 dark:text-white tracking-tight font-mono whitespace-nowrap">{{ $value }}</span>
         @if($delta)
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wide {{ $deltaType === 'positive' ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20' : ($deltaType === 'negative' ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20' : 'bg-slate-500/10 text-slate-500 dark:text-slate-300 border border-slate-500/20') }}">
+            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide whitespace-nowrap {{ match($deltaType) {
+                'positive' => 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25',
+                'negative' => 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25',
+                'info' => 'bg-cyan-500/15 text-cyan-800 dark:text-cyan-200 border border-cyan-500/25',
+                'warning' => 'bg-amber-500/15 text-amber-800 dark:text-amber-200 border border-amber-500/25',
+                default => 'bg-slate-500/15 text-slate-700 dark:text-slate-200 border border-slate-500/25',
+            } }}">
                 {{ $delta }}
             </span>
         @endif
     </div>
 
     @if($subtitle)
-        <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-1.5 relative">{{ $subtitle }}</p>
+        <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2 mt-1.5 relative leading-relaxed">{{ $subtitle }}</p>
     @endif
 </div>
 

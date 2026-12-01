@@ -4,7 +4,7 @@
 
 <!-- mapcn MapLegend Component -->
 <x-ui.scientific-legend 
-    :activeLayer="$activeLayer" 
+    :type="$activeLayer"
     {{ $attributes }} 
 />
 

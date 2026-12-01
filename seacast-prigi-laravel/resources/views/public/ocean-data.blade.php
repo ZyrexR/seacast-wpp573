@@ -10,7 +10,7 @@
                 Feed Observasi Bumi, Parameter Bio-Fisik & Telemetri Spasial Kanonikal WPPNRI 573
             </p>
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-4xl leading-relaxed">
-                Platform SEACAST mengasimilasi lapisan data bio-oseanografi harian dari konstelasi satelit penginderaan jauh (Copernicus, NASA, NOAA, JAXA, dan BMKG). Seluruh lapisan data dipetakan ke dalam 8.129 grid kanonikal beresolusi 0,10° (&plusmn;11 km) untuk mendukung pemodelan kesesuaian habitat proxy dan evaluasi keselamatan maritim.
+                Platform SEACAST mengasimilasi lapisan data bio-oseanografi harian dari konstelasi satelit penginderaan jauh (Copernicus, NASA, NOAA, JAXA, dan BMKG). Seluruh lapisan data dipetakan ke dalam {{ \App\Support\SeacastFormat::integer(8129) }} grid kanonikal beresolusi 0,10° (&plusmn;11 km) untuk mendukung pemodelan kesesuaian habitat proxy dan evaluasi keselamatan maritim.
             </p>
         </div>
 
@@ -22,34 +22,34 @@
                     <span class="text-xs font-mono font-bold tracking-wider uppercase text-cyan-400">TELEMETRI HARIAN AKTIF BASIS DATA POSTGIS</span>
                 </div>
                 <div class="text-xs font-mono text-slate-400">
-                    Siklus Sinkronisasi: <strong class="text-white">{{ $latestDate }}</strong> &bull; Cakupan: WPPNRI 573
+                    Siklus Sinkronisasi: <strong class="text-white">{{ \App\Support\SeacastFormat::date($latestDate, true) }}</strong> &bull; Cakupan: WPPNRI 573
                 </div>
             </div>
 
             <div class="grid grid-cols-2 sm:grid-cols-5 gap-4 pt-1 text-center">
                 <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
                     <span class="text-[11px] font-mono text-slate-400 uppercase block">RATA-RATA SST</span>
-                    <span class="text-xl sm:text-2xl font-black font-mono text-cyan-400 mt-0.5 block">{{ $avgSst }} °C</span>
+                    <span class="text-xl sm:text-2xl font-black font-mono text-cyan-400 mt-0.5 block">{{ \App\Support\SeacastFormat::decimal($avgSst, 1) }} °C</span>
                     <span class="text-[10px] text-slate-400">NOAA OISST / VIIRS</span>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
                     <span class="text-[11px] font-mono text-slate-400 uppercase block">KLOROFIL-A</span>
-                    <span class="text-xl sm:text-2xl font-black font-mono text-emerald-400 mt-0.5 block">{{ $avgChla }} mg/m³</span>
+                    <span class="text-xl sm:text-2xl font-black font-mono text-emerald-400 mt-0.5 block">{{ \App\Support\SeacastFormat::decimal($avgChla, 3) }} mg/m³</span>
                     <span class="text-[10px] text-slate-400">Sentinel-3 / MODIS</span>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
                     <span class="text-[11px] font-mono text-slate-400 uppercase block">GELOMBANG RATA-RATA</span>
-                    <span class="text-xl sm:text-2xl font-black font-mono text-amber-400 mt-0.5 block">{{ $avgWave }} m</span>
+                    <span class="text-xl sm:text-2xl font-black font-mono text-amber-400 mt-0.5 block">{{ \App\Support\SeacastFormat::decimal($avgWave, 2) }} m</span>
                     <span class="text-[10px] text-slate-400">BMKG Ina-WAVES</span>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700">
                     <span class="text-[11px] font-mono text-slate-400 uppercase block">KECEPATAN ARUS</span>
-                    <span class="text-xl sm:text-2xl font-black font-mono text-sky-400 mt-0.5 block">{{ $avgCurrent }} m/s</span>
+                    <span class="text-xl sm:text-2xl font-black font-mono text-sky-400 mt-0.5 block">{{ \App\Support\SeacastFormat::decimal($avgCurrent, 2) }} m/s</span>
                     <span class="text-[10px] text-slate-400">HYCOM / CMEMS</span>
                 </div>
                 <div class="p-3 rounded-xl bg-slate-800/80 border border-slate-700 col-span-2 sm:col-span-1">
                     <span class="text-[11px] font-mono text-slate-400 uppercase block">SEL DIPANTAU</span>
-                    <span class="text-xl sm:text-2xl font-black font-mono text-white mt-0.5 block">{{ number_format($totalCells) }}</span>
+                    <span class="text-xl sm:text-2xl font-black font-mono text-white mt-0.5 block">{{ \App\Support\SeacastFormat::integer($totalCells) }}</span>
                     <span class="text-[10px] text-slate-400">Grid Kanonikal 0,10°</span>
                 </div>
             </div>

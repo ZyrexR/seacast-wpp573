@@ -37,7 +37,7 @@ class EnvironmentTest extends TestCase
         $response = $this->get('/');
         $response->assertStatus(200);
         $response->assertSee('SEACAST');
-        $response->assertSee('8,129');
+        $response->assertSee('8.129');
 
         $response = $this->get('/about');
         $response->assertStatus(200);

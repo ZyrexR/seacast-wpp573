@@ -19,7 +19,7 @@
                 <x-ui.card title="Zona Z1 — PFG Inshore (Pesisir Prigi)">
                     <div class="space-y-3 text-xs">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-[#38BDF8]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#22D3EE]"></span>
                             <span class="font-bold text-cyan-600 dark:text-cyan-400 font-mono">Prioritas Nelayan Kecil</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -31,7 +31,7 @@
                 <x-ui.card title="Zona Z2 — PFG Offshore (Lepas Pantai)">
                     <div class="space-y-3 text-xs">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-[#2563EB]"></span>
+                            <span class="w-3 h-3 rounded-full bg-[#3B82F6]"></span>
                             <span class="font-bold text-blue-600 dark:text-blue-400 font-mono">Armada Kapal Menengah</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
@@ -43,8 +43,8 @@
                 <x-ui.card title="Zona Z3 — Feeding Ground Core (Upwelling)">
                     <div class="space-y-3 text-xs">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-[#06B6D4]"></span>
-                            <span class="font-bold text-cyan-600 dark:text-cyan-400 font-mono">Inti Kesuburan Plankton</span>
+                            <span class="w-3 h-3 rounded-full bg-[#10B981]"></span>
+                            <span class="font-bold text-emerald-600 dark:text-emerald-400 font-mono">Inti Kesuburan Plankton</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
                             Gradien termal &ge; 0,035 °C/km dan klorofil-a &ge; 0,25 mg/m³. Pusat agregasi pakan alami tuna (teri, cumi pelagis) akibat pengadukan massa air kaya nutrien.
@@ -55,8 +55,8 @@
                 <x-ui.card title="Zona Z4 — Nursery Ground Conservation">
                     <div class="space-y-3 text-xs">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-[#A855F7]"></span>
-                            <span class="font-bold text-purple-600 dark:text-purple-400 font-mono">Perlindungan Asuhan Juvenil</span>
+                            <span class="w-3 h-3 rounded-full bg-[#14B8A6]"></span>
+                            <span class="font-bold text-teal-600 dark:text-teal-400 font-mono">Perlindungan Asuhan Juvenil</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
                             Perairan paparan dangkal (&lt;150 m) dengan indikasi anakan tuna positif. Dilarang menggunakan jaring pukat berkantong rapat guna menjaga regenerasi stok ikan.
@@ -64,14 +64,26 @@
                     </div>
                 </x-ui.card>
 
-                <x-ui.card title="Zona Z5 — Bycatch Risk Screening Advisory" class="md:col-span-2">
+                <x-ui.card title="Zona Z5 — Bycatch Risk Screening Advisory">
                     <div class="space-y-3 text-xs">
                         <div class="flex items-center gap-2">
-                            <span class="w-3 h-3 rounded-full bg-[#F43F5E]"></span>
-                            <span class="font-bold text-rose-600 dark:text-rose-400 font-mono">Mitigasi Megafauna IOTC</span>
+                            <span class="w-3 h-3 rounded-full bg-[#F59E0B]"></span>
+                            <span class="font-bold text-amber-600 dark:text-amber-400 font-mono">Mitigasi Megafauna IOTC</span>
                         </div>
                         <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
                             Area perlintasan rentan penyu lekang dan hiu martil (&gt;40% probabilitas interaksi). Dilarang menurunkan pancing rawai permukaan dan diwajibkan menggunakan mata pancing melingkar (<em>circle hooks</em> &ge; 16/0).
+                        </p>
+                    </div>
+                </x-ui.card>
+
+                <x-ui.card title="Zona Umum — GEN">
+                    <div class="space-y-3 text-xs">
+                        <div class="flex items-center gap-2">
+                            <span class="w-3 h-3 rounded-full bg-[#334155]"></span>
+                            <span class="font-bold text-slate-600 dark:text-slate-300 font-mono">Perairan Terbuka</span>
+                        </div>
+                        <p class="text-slate-600 dark:text-slate-400 leading-relaxed">
+                            Area umum yang tidak masuk klasifikasi inti Z1–Z5 pada hasil zonasi DOM.
                         </p>
                     </div>
                 </x-ui.card>

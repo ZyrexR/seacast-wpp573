@@ -1,5 +1,7 @@
 @import 'tailwindcss';
 
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dashboard"], [data-theme="dashboard"] *));
+
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 @source '../views/**/*.blade.php';
@@ -8,6 +10,11 @@
 @theme {
     --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    /* Touch & Layout Rhythm Tokens */
+    --spacing-touch-min: 2.75rem;
+    --radius-card: 0.875rem;
+    --radius-control: 0.75rem;
 
     /* Primary Ocean Palette */
     --color-ocean-950: #020b14;
@@ -40,17 +47,17 @@
 }
 
 @layer base {
-    /* Public Light Theme (Editorial Scientific) */
+    /* Unified SEACAST Deep Ocean Dark Palette */
     :root {
-        --theme-bg: #F6F9FB;
-        --theme-surface: #FFFFFF;
-        --theme-elevated: #FFFFFF;
-        --theme-border: #DCE6EC;
-        --theme-text: #102A3A;
-        --theme-muted: #607585;
-        --theme-primary: #0D8195;
-        --theme-primary-hover: #0b6d7e;
-        --theme-ring: rgba(13, 129, 149, 0.25);
+        --theme-bg: #071B2B;
+        --theme-surface: #0D2B3E;
+        --theme-elevated: #12364A;
+        --theme-border: #244456;
+        --theme-text: #EEF5F9;
+        --theme-muted: #B6CAD6;
+        --theme-primary: #13B8C8;
+        --theme-primary-hover: #10A1B0;
+        --theme-ring: rgba(19, 184, 200, 0.40);
     }
 
     /* Operational Dashboard Dedicated Dark Theme */
@@ -61,15 +68,56 @@
         --theme-surface: #0D2B3E;
         --theme-elevated: #12364A;
         --theme-border: #244456;
-        --theme-text: #E7F0F5;
-        --theme-muted: #A4BAC8;
+        --theme-text: #EEF5F9;
+        --theme-muted: #B6CAD6;
         --theme-primary: #13B8C8;
         --theme-primary-hover: #10A1B0;
-        --theme-ring: rgba(19, 184, 200, 0.35);
+        --theme-ring: rgba(19, 184, 200, 0.40);
     }
 
-    html, body {
-        font-size: 14px;
+    /* High-Contrast Daylight Field Mode for Direct Sunlight */
+    [data-theme="dashboard"][data-contrast="sunlight"] {
+        --theme-bg: #04111C;
+        --theme-sidebar: #061827;
+        --theme-surface: #0A2234;
+        --theme-elevated: #11344B;
+        --theme-border: #38657E;
+        --theme-text: #FFFFFF;
+        --theme-muted: #D5E4ED;
+    }
+
+    [data-theme="dashboard"][data-contrast="sunlight"] .text-slate-400,
+    [data-theme="dashboard"][data-contrast="sunlight"] .text-slate-500 {
+        color: #D5E4ED !important;
+    }
+
+    [data-theme="dashboard"][data-contrast="sunlight"] .text-slate-300 {
+        color: #F1F5F9 !important;
+    }
+
+    /* Keep small informational copy readable over the operational dark surfaces. */
+    [data-theme="dashboard"] .text-slate-500 {
+        color: #B6CAD6;
+    }
+
+    [data-theme="dashboard"] input:not([type="hidden"]):not([type="range"]),
+    [data-theme="dashboard"] select,
+    [data-theme="dashboard"] textarea {
+        min-height: var(--spacing-touch-min);
+    }
+
+    .trip-planner-ui button {
+        min-height: var(--spacing-touch-min);
+        min-width: var(--spacing-touch-min);
+    }
+
+    html {
+        font-size: 16px;
+        min-height: 100%;
+    }
+
+    body {
+        font-size: 0.875rem;
         min-height: 100%;
         background-color: var(--theme-bg);
         color: var(--theme-text);
@@ -81,7 +129,12 @@
     /* WCAG Minimum Floor rule: Never smaller than 12px */
     .text-floor {
         font-size: 12px;
-        line-height: 1.33;
+        line-height: 1.35;
+    }
+
+    .touch-target {
+        min-height: var(--spacing-touch-min);
+        min-width: var(--spacing-touch-min);
     }
 
     /* Preserve the established public portal while reducing decorative UI noise. */

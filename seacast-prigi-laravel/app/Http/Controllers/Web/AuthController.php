@@ -18,8 +18,10 @@ class AuthController extends Controller
      */
     public function showLoginForm()
     {
+        $isProduction = app()->environment('production') || config('app.env') === 'production';
+
         return view('auth.login', [
-            'personas' => [
+            'personas' => $isProduction ? [] : [
                 [
                     'role' => 'Nelayan / Nakhoda',
                     'email' => 'nelayan@seacast.id',
@@ -40,7 +42,8 @@ class AuthController extends Controller
                     'email' => 'admin@seacast.id',
                     'desc' => 'Pengawasan kesehatan basis data PostGIS 3.6, latensi query, dan orkestrasi inferensi harian.',
                 ],
-            ]
+            ],
+            'showDemoCredentials' => ! $isProduction,
         ]);
     }
 

@@ -12,7 +12,7 @@
         'top-left' => 'top-4 left-4',
         'bottom-right' => 'bottom-16 right-4',
         'bottom-left' => 'bottom-16 left-4',
-        default => 'top-4 right-4',
+        default => 'top-3 right-3',
     };
 @endphp
 
@@ -24,7 +24,7 @@
         <button 
             type="button" 
             @click="zoomIn()" 
-            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
+            class="w-11 h-11 min-w-11 flex items-center justify-center rounded-lg text-slate-200 hover:text-white hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
             title="Perbesar Peta (+)"
             aria-label="Zoom In">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -39,7 +39,7 @@
         <button 
             type="button" 
             @click="zoomOut()" 
-            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
+            class="w-11 h-11 min-w-11 flex items-center justify-center rounded-lg text-slate-200 hover:text-white hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
             title="Perkecil Peta (-)"
             aria-label="Zoom Out">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -58,7 +58,7 @@
         <button 
             type="button" 
             @click="resetNorth()" 
-            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-cyan-400 hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
+            class="w-11 h-11 min-w-11 flex items-center justify-center rounded-lg text-slate-200 hover:text-cyan-400 hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
             title="Arahkan ke Utara (Reset Bearing)"
             aria-label="Reset Compass">
             <svg class="w-4 h-4 transition-transform duration-200" :style="`transform: rotate(${mapBearing || 0}deg)`" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -76,7 +76,7 @@
         <button 
             type="button" 
             @click="recenterHomeport()" 
-            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-cyan-400 hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
+            class="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center rounded-lg text-slate-200 hover:text-cyan-400 hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
             title="Pusatkan ke Homeport {{ $homeportLabel }}"
             aria-label="Recenter Homeport">
             <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -96,7 +96,7 @@
         <button 
             type="button" 
             @click="toggleFullscreen()" 
-            class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
+            class="w-11 h-11 min-w-11 flex items-center justify-center rounded-lg text-slate-200 hover:text-white hover:bg-slate-800 active:scale-95 transition-all duration-150 relative group"
             title="Layar Penuh"
             aria-label="Toggle Fullscreen">
             <template x-if="!isFullscreen">
